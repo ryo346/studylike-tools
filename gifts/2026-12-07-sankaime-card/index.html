@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>3回まちがえたら教えてくれる 暗記カード</title>
+<style>
+  :root{
+    --navy:#1f2d50;
+    --navy-deep:#141d36;
+    --gray-bg:#f4f5f7;
+    --gray-line:#dfe2e8;
+    --gray-text:#5b6270;
+    --white:#ffffff;
+    --accent:#c0562f;
+    --flag:#b2411f;
+  }
+  *{ box-sizing: border-box; }
+  html,body{
+    margin:0; padding:0;
+    background:var(--gray-bg);
+    color:var(--navy-deep);
+    font-family:-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+    font-size:16px;
+    line-height:1.8;
+    -webkit-text-size-adjust:100%;
+    overflow-x:hidden;
+  }
+  .wrap{ max-width:480px; margin:0 auto; padding:18px 16px 60px; }
+  header.appbar{ text-align:center; padding:12px 0 8px; }
+  header.appbar .brand{ font-size:12px; letter-spacing:.08em; color:var(--gray-text); }
+  header.appbar .title{ font-size:17px; font-weight:700; color:var(--navy); margin-top:4px; line-height:1.5; }
+  .screen{ display:none; }
+  .screen.active{ display:block; }
+  .card{ background:var(--white); border:1px solid var(--gray-line); border-radius:14px; padding:18px 16px; margin-bottom:14px; }
+  h1.page-title{ font-size:20px; font-weight:800; color:var(--navy-deep); line-height:1.5; margin:16px 0 8px; }
+  p.lead{ font-size:14.5px; color:var(--gray-text); margin:0 0 14px; }
+  .box-label{ font-size:12px; font-weight:700; color:var(--accent); letter-spacing:.03em; margin-bottom:6px; }
+  .stat-row{ display:flex; gap:10px; margin-bottom:14px; }
+  .stat-box{ flex:1; background:var(--white); border:1px solid var(--gray-line); border-radius:12px; padding:14px 8px; text-align:center; }
+  .stat-box .num{ font-size:26px; font-weight:800; color:var(--navy); }
+  .stat-box .cap{ font-size:12px; color:var(--gray-text); margin-top:2px; }
+  button.primary-btn{
+    width:100%; min-height:52px; background:var(--navy); color:var(--white); border:none;
+    border-radius:10px; font-size:16px; font-weight:700; cursor:pointer; -webkit-tap-highlight-color: transparent;
+  }
+  button.primary-btn:disabled{ background:var(--gray-line); color:var(--gray-text); cursor:not-allowed; }
+  button.primary-btn:active:not(:disabled){ background:var(--navy-deep); }
+  button.ghost-btn{
+    width:100%; min-height:48px; background:var(--white); color:var(--navy); border:1.5px solid var(--navy);
+    border-radius:10px; font-size:15px; font-weight:700; cursor:pointer; margin-top:10px; -webkit-tap-highlight-color: transparent;
+  }
+  button.link-btn{ background:none; border:none; color:var(--gray-text); font-size:14px; padding:10px 4px; min-height:44px; cursor:pointer; }
+  .menu-stack{ display:flex; flex-direction:column; gap:10px; margin-top:4px; }
+  .chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  button.chip{
+    min-height:44px; padding:10px 14px; font-size:14px; border-radius:9px;
+    border:1.5px solid var(--gray-line); background:var(--white); color:var(--navy-deep); cursor:pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button.chip.selected{ border-color:var(--navy); background:var(--gray-bg); font-weight:700; }
+  label.field-label{ display:block; font-size:13px; font-weight:700; color:var(--navy-deep); margin:14px 0 6px; }
+  textarea.field{
+    width:100%; min-height:72px; font-size:15px; line-height:1.7; padding:12px 12px; border-radius:10px;
+    border:1.5px solid var(--gray-line); font-family:inherit; resize:vertical; color:var(--navy-deep); background:var(--white);
+  }
+  textarea.field:focus{ outline:none; border-color:var(--navy); }
+  select.field{
+    width:100%; min-height:48px; font-size:15px; padding:10px 12px; border-radius:10px;
+    border:1.5px solid var(--gray-line); font-family:inherit; color:var(--navy-deep); background:var(--white);
+  }
+  .settings-box .set-row{ margin-bottom:14px; }
+  .settings-box .set-row:last-child{ margin-bottom:0; }
+  .set-row .set-title{ font-size:13px; font-weight:700; color:var(--navy-deep); margin-bottom:8px; }
+  .nav-row{ display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:10px; }
+  .flash-face{ min-height:160px; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px 12px; }
+  .flash-face .ftext{ font-size:18px; font-weight:700; color:var(--navy-deep); line-height:1.7; white-space:pre-wrap; }
+  .flash-face .btext{ font-size:16px; color:var(--navy); line-height:1.7; white-space:pre-wrap; }
+  .flash-sub{ text-align:center; font-size:12.5px; color:var(--gray-text); margin-top:-6px; margin-bottom:10px; }
+  .judge-row{ display:flex; gap:10px; margin-top:4px; }
+  .judge-row button{ flex:1; min-height:52px; border-radius:10px; font-size:15px; font-weight:700; cursor:pointer; border:1.5px solid var(--gray-line); background:var(--white); color:var(--navy-deep); }
+  .judge-row button.ok{ border-color:var(--navy); color:var(--navy); }
+  .judge-row button.ng{ border-color:var(--flag); color:var(--flag); }
+  .progress-line{ font-size:12.5px; color:var(--gray-text); text-align:center; margin-bottom:10px; }
+  .list-row{ padding:11px 0; border-bottom:1px solid var(--gray-line); }
+  .list-row:last-child{ border-bottom:none; }
+  .list-row .tagline{ display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+  .tag-pill{ font-size:11px; font-weight:700; color:var(--navy); background:var(--gray-bg); border-radius:6px; padding:2px 7px; }
+  .tag-pill.flagged{ color:var(--flag); background:#f6e4dc; }
+  .list-row .f{ font-size:14.5px; color:var(--navy-deep); font-weight:700; margin-bottom:2px; }
+  .list-row .b{ font-size:13.5px; color:var(--gray-text); }
+  .list-row .meta{ font-size:12px; color:var(--gray-text); margin-top:4px; }
+  .del-btn{ background:none; border:none; color:var(--gray-text); font-size:12.5px; min-height:32px; cursor:pointer; text-decoration:underline; padding:0; }
+  .result-box{ text-align:center; padding:22px 14px 18px; }
+  .result-box .big{ font-size:15px; font-weight:700; color:var(--navy-deep); line-height:1.7; }
+  .next-box{ background:var(--gray-bg); border-radius:12px; padding:14px; margin-top:12px; }
+  .next-box .dt{ font-size:20px; font-weight:800; color:var(--navy); text-align:center; }
+  .next-box .cap2{ font-size:12.5px; color:var(--gray-text); text-align:center; margin-top:2px; }
+  .cta-box{ background:var(--navy); color:var(--white); border-radius:14px; padding:18px 16px; margin-top:16px; }
+  .cta-box .cta-label{ font-size:11.5px; letter-spacing:.06em; color:#aeb8d6; margin-bottom:6px; }
+  .cta-box p{ font-size:14.5px; line-height:1.8; margin:0; color:var(--white); }
+  .empty-note{ font-size:13.5px; color:var(--gray-text); background:var(--gray-bg); border-radius:10px; padding:12px 14px; margin-top:10px; }
+  .footer-note{ font-size:12px; color:var(--gray-text); text-align:center; margin-top:18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="appbar">
+    <div class="brand">STUDYLIKE塾 プレゼント</div>
+    <div class="title">3回まちがえたら教えてくれる<br>暗記カード</div>
+  </header>
+
+  <!-- 1. ホーム -->
+  <section class="screen active" id="screen-home">
+    <div class="stat-row">
+      <div class="stat-box"><div class="num" id="home-cardcount">0</div><div class="cap">今あるカード</div></div>
+      <div class="stat-box"><div class="num" id="home-flagcount">0</div><div class="cap">要注意カード</div></div>
+      <div class="stat-box"><div class="num" id="home-streak">0</div><div class="cap">継続日数</div></div>
+    </div>
+
+    <div class="card">
+      <p class="lead" style="margin-bottom:0;">自分の参考書から作ったカードを復習すると、まちがえた回数をこのアプリが数えてくれるよ。3回まちがえたカードは「要注意カード」として、ずっと表に出してくれるから、覚えたつもりで放置するのを防げる。</p>
+    </div>
+
+    <div class="menu-stack">
+      <button class="primary-btn" id="btn-go-create">カードを作る</button>
+      <button class="primary-btn" id="btn-go-review" style="background:var(--accent);">復習する</button>
+      <button class="ghost-btn" id="btn-go-list">カード一覧を見る</button>
+      <button class="ghost-btn" id="btn-go-summary">今日のまとめを見る</button>
+    </div>
+
+    <div class="card settings-box" style="margin-top:18px;">
+      <div class="box-label">復習の設定(いつでも変えられます)</div>
+      <div class="set-row">
+        <div class="set-title">① 科目をしぼる</div>
+        <div class="chip-row" id="set-subject-filter"></div>
+      </div>
+      <div class="set-row">
+        <div class="set-title">② 並び順</div>
+        <div class="chip-row" id="set-sortmode"></div>
+      </div>
+      <div class="set-row">
+        <div class="set-title">③ 1回の目標枚数</div>
+        <div class="chip-row" id="set-goal"></div>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div class="cta-label">一歩先の提案</div>
+      <p>要注意カードが同じ科目に集まってきたら、それはその科目の「進め方」自体を見直すタイミング。今の学年と、要注意カードが多い科目をLINEで送って。今の参考書のままでいいか、プロと一緒に確認しよう。</p>
+    </div>
+    <div class="footer-note">カードはこの端末のブラウザに保存されます。アプリを閉じても消えません。</div>
+  </section>
+
+  <!-- 2. 作成 -->
+  <section class="screen" id="screen-create">
+    <h1 class="page-title">カードを作る</h1>
+    <p class="lead">表(問題)と裏(答え)を書くだけ。今使っている参考書の、まだ覚えてないところを1つ選んでね。</p>
+    <div class="card">
+      <label class="field-label">① 科目</label>
+      <div class="chip-row" id="create-subject"></div>
+
+      <label class="field-label">② 表に書くこと(問題・単語・公式など)</label>
+      <textarea class="field" id="create-front" placeholder="例: cherish の意味は?"></textarea>
+
+      <label class="field-label">③ 裏に書くこと(答え・一言ヒント)</label>
+      <textarea class="field" id="create-back" placeholder="例: 大切にする(cherish a memory=思い出を大切にする)"></textarea>
+    </div>
+    <button class="primary-btn" id="btn-save-card">このカードを保存する</button>
+    <button class="link-btn" id="btn-back-from-create">← ホームに戻る</button>
+  </section>
+
+  <!-- 3. 復習 -->
+  <section class="screen" id="screen-review">
+    <h1 class="page-title">復習する</h1>
+    <div class="progress-line" id="review-progress">-</div>
+    <div class="card" id="review-card">
+      <div class="chip-row" style="justify-content:center; margin-bottom:6px;">
+        <span class="tag-pill" id="review-subject-pill">-</span>
+        <span class="tag-pill flagged" id="review-flag-pill" style="display:none;">要注意カード</span>
+      </div>
+      <div class="flash-face" id="review-front-face">
+        <div class="ftext" id="review-front-text">-</div>
+      </div>
+      <div class="flash-sub" id="review-tap-hint">タップすると答えが見えます</div>
+    </div>
+    <button class="ghost-btn" id="btn-flip" style="margin-top:0;">答えを見る</button>
+    <div class="judge-row" id="review-judge" style="display:none;">
+      <button class="ok" id="btn-judge-ok">○ できた</button>
+      <button class="ng" id="btn-judge-ng">✗ まちがえた</button>
+    </div>
+    <div class="empty-note" id="review-empty" style="display:none;">このしぼり込みだとカードが0枚だよ。科目のしぼり込みを「すべて」にするか、先にカードを作ってね。</div>
+    <button class="link-btn" id="btn-back-from-review">← 今日はここまで(ホームへ)</button>
+  </section>
+
+  <!-- 4. 今日のまとめ -->
+  <section class="screen" id="screen-summary">
+    <h1 class="page-title">今日のまとめ</h1>
+    <div class="card">
+      <div class="box-label">① 今夜やる1つ</div>
+      <div class="result-box" style="padding-top:4px;">
+        <div class="big" id="summary-tonight">-</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="box-label">② 次の復習予定</div>
+      <div class="next-box">
+        <div class="dt" id="summary-nextdate">-</div>
+        <div class="cap2" id="summary-nextcap">-</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="box-label">③ 保存・見返し</div>
+      <p class="lead" style="margin-bottom:0;">カード<span id="summary-totalcount">0</span>枚・要注意<span id="summary-flagcount">0</span>枚を、この端末にそのまま保存したよ。続けて開いた日数は<span id="summary-streak">0</span>日目。いつでも「カード一覧」から見返せます。</p>
+    </div>
+    <div class="cta-box">
+      <div class="cta-label">一歩先の提案</div>
+      <p id="summary-cta">要注意カードが増えてきた科目は、やり方そのものを見直すタイミングかも。LINEで今の学年と志望校を送って、一緒に見直そう。</p>
+    </div>
+    <div class="menu-stack" style="margin-top:16px;">
+      <button class="primary-btn" id="btn-summary-review">続けて復習する</button>
+      <button class="ghost-btn" id="btn-back-from-summary">← ホームに戻る</button>
+    </div>
+  </section>
+
+  <!-- 5. カード一覧 -->
+  <section class="screen" id="screen-list">
+    <h1 class="page-title">カード一覧</h1>
+    <div class="chip-row" id="list-subject-filter" style="margin-bottom:12px;"></div>
+    <div class="card" id="list-container">
+      <div id="list-empty" class="empty-note" style="display:none;">まだカードがないよ。「カードを作る」から追加してね。</div>
+      <div id="list-rows"></div>
+    </div>
+    <button class="link-btn" id="btn-back-from-list">← ホームに戻る</button>
+  </section>
+</div>
+
+<script>
+/* ============ ここから下は純粋な関数(ロジック)。Node.jsでのテストでも同じものを使う ============ */
+var Logic = (function(){
+  var SUBJECTS = ["英語","国語","数学","理科","社会"];
+  var WEEKDAY_JP = ["日","月","火","水","木","金","土"];
+  var INTERVAL_TABLE = [1,3,7,14]; // 正解が連続した回数に応じた、次回復習までの日数
+
+  function toDateOnly(d){
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+  function addDays(d, n){
+    var r = new Date(d.getTime());
+    r.setDate(r.getDate()+n);
+    return r;
+  }
+  function isoDateOnly(d){
+    var dt = toDateOnly(d);
+    var y = dt.getFullYear();
+    var m = String(dt.getMonth()+1).padStart(2,"0");
+    var day = String(dt.getDate()).padStart(2,"0");
+    return y+"-"+m+"-"+day;
+  }
+  function formatDateJP(d){
+    var dt = toDateOnly(d);
+    return (dt.getMonth()+1)+"月"+dt.getDate()+"日("+WEEKDAY_JP[dt.getDay()]+")";
+  }
+
+  // 正解/不正解を1回記録した結果、カードの状態がどう変わるかを返す(純粋関数・副作用なし)
+  function applyReview(card, isCorrect, today){
+    var next = Object.assign({}, card);
+    if (isCorrect){
+      next.correctStreak = (card.correctStreak||0) + 1;
+      var idx = Math.min(Math.max(next.correctStreak - 1, 0), INTERVAL_TABLE.length-1);
+      var interval = INTERVAL_TABLE[idx];
+      next.nextReviewAt = isoDateOnly(addDays(today, interval));
+      next.lastResult = "ok";
+    } else {
+      next.wrongCount = (card.wrongCount||0) + 1;
+      next.correctStreak = 0;
+      next.nextReviewAt = isoDateOnly(addDays(today, 1));
+      next.lastResult = "ng";
+    }
+    next.lastReviewedAt = isoDateOnly(today);
+    return next;
+  }
+
+  function isFlagged(card){
+    return (card.wrongCount||0) >= 3;
+  }
+
+  // 並び替え(破壊的変更をしない)
+  function sortCards(cards, mode){
+    var arr = cards.slice();
+    if (mode === "urgent"){
+      arr.sort(function(a,b){
+        var wd = (b.wrongCount||0) - (a.wrongCount||0);
+        if (wd !== 0) return wd;
+        var ad = a.nextReviewAt || "9999-99-99";
+        var bd = b.nextReviewAt || "9999-99-99";
+        if (ad !== bd) return ad < bd ? -1 : 1;
+        return (a.createdAt||"") < (b.createdAt||"") ? -1 : 1;
+      });
+    } else {
+      arr.sort(function(a,b){
+        return (b.createdAt||"") < (a.createdAt||"") ? -1 : ((b.createdAt||"") > (a.createdAt||"") ? 1 : 0);
+      });
+    }
+    return arr;
+  }
+
+  // 科目のしぼり込み
+  function filterBySubject(cards, subject){
+    if (!subject || subject === "すべて") return cards.slice();
+    return cards.filter(function(c){ return c.subject === subject; });
+  }
+
+  // 復習キューを作る(科目しぼり込み→並び替え→目標枚数で切る)
+  function buildQueue(cards, subjectFilter, sortMode, goal){
+    var filtered = filterBySubject(cards, subjectFilter);
+    var sorted = sortCards(filtered, sortMode);
+    if (goal === "free" || !goal){
+      return sorted;
+    }
+    var n = parseInt(goal, 10);
+    if (isNaN(n) || n <= 0) return sorted;
+    return sorted.slice(0, n);
+  }
+
+  // 「今夜やる1つ」を決める。必ず空にならない文字列を返す
+  function pickTonightTask(cards){
+    if (!cards || cards.length === 0){
+      return "まずはカードを1枚作ってみよう。今日の授業ノートから、あやふやな1つだけでOK。";
+    }
+    var flagged = cards.filter(isFlagged);
+    var pool = flagged.length > 0 ? flagged : cards.filter(function(c){ return (c.wrongCount||0) > 0; });
+    if (pool.length === 0){
+      return "今日は要注意カードなし。新しいカードを2〜3枚追加しておこう。";
+    }
+    var sorted = sortCards(pool, "urgent");
+    var target = sorted[0];
+    var frontShort = (target.front||"").slice(0,24);
+    return "「" + frontShort + "」を今夜もう一度だけ見返そう。(まちがえた回数:" + (target.wrongCount||0) + "回)";
+  }
+
+  // 次回の復習予定日(もっとも近い日)。カードが無ければnullを返す
+  function nextReviewDate(cards){
+    if (!cards || cards.length === 0) return null;
+    var dates = cards.map(function(c){ return c.nextReviewAt; }).filter(Boolean);
+    if (dates.length === 0) return null;
+    dates.sort();
+    return dates[0];
+  }
+
+  function countFlagged(cards){
+    return cards.filter(isFlagged).length;
+  }
+
+  // ストリーク(連続して復習した日数)の更新。副作用なし、新しい値を返す
+  function updateStreak(prevStreak, lastActiveDateIso, todayIso){
+    if (!lastActiveDateIso){
+      return 1;
+    }
+    if (lastActiveDateIso === todayIso){
+      return prevStreak || 1;
+    }
+    var prevDate = new Date(lastActiveDateIso);
+    var today = new Date(todayIso);
+    var diffDays = Math.round((toDateOnly(today) - toDateOnly(prevDate)) / 86400000);
+    if (diffDays === 1){
+      return (prevStreak||0) + 1;
+    }
+    return 1;
+  }
+
+  return {
+    SUBJECTS: SUBJECTS,
+    toDateOnly: toDateOnly,
+    addDays: addDays,
+    isoDateOnly: isoDateOnly,
+    formatDateJP: formatDateJP,
+    applyReview: applyReview,
+    isFlagged: isFlagged,
+    sortCards: sortCards,
+    filterBySubject: filterBySubject,
+    buildQueue: buildQueue,
+    pickTonightTask: pickTonightTask,
+    nextReviewDate: nextReviewDate,
+    countFlagged: countFlagged,
+    updateStreak: updateStreak
+  };
+})();
+/* ============ ここまでNode.jsテストと共有するロジック ============ */
+
+(function(){
+  "use strict";
+  var STORAGE_CARDS = "anki3_cards_v1";
+  var STORAGE_APP = "anki3_app_v1";
+
+  function safeGet(key, fallback){
+    try{
+      var raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      return JSON.parse(raw);
+    }catch(e){
+      return fallback;
+    }
+  }
+  function safeSet(key, value){
+    try{
+      localStorage.setItem(key, JSON.stringify(value));
+    }catch(e){ /* 保存できない環境でも画面は動かす */ }
+  }
+
+  var cards = safeGet(STORAGE_CARDS, []);
+  var appState = safeGet(STORAGE_APP, { streak: 0, lastActiveDate: null, subjectFilter: "すべて", sortMode: "urgent", goal: "10" });
+  var createSubject = Logic.SUBJECTS[0];
+  var reviewQueue = [];
+  var reviewIndex = 0;
+  var reviewFlipped = false;
+  var reviewedToday = [];
+
+  function todayIso(){ return Logic.isoDateOnly(new Date()); }
+
+  function persistCards(){ safeSet(STORAGE_CARDS, cards); }
+  function persistApp(){ safeSet(STORAGE_APP, appState); }
+
+  function touchActiveDay(){
+    var t = todayIso();
+    appState.streak = Logic.updateStreak(appState.streak, appState.lastActiveDate, t);
+    appState.lastActiveDate = t;
+    persistApp();
+  }
+
+  function showScreen(id){
+    document.querySelectorAll(".screen").forEach(function(s){ s.classList.remove("active"); });
+    document.getElementById(id).classList.add("active");
+  }
+
+  function renderChipGroup(container, options, selected, onSelect){
+    container.innerHTML = "";
+    options.forEach(function(opt){
+      var btn = document.createElement("button");
+      btn.className = "chip" + (opt.value === selected ? " selected" : "");
+      btn.type = "button";
+      btn.textContent = opt.label;
+      btn.addEventListener("click", function(){ onSelect(opt.value); });
+      container.appendChild(btn);
+    });
+  }
+
+  function renderSettings(){
+    var subjOpts = [{value:"すべて", label:"すべて"}].concat(Logic.SUBJECTS.map(function(s){ return {value:s, label:s}; }));
+    renderChipGroup(document.getElementById("set-subject-filter"), subjOpts, appState.subjectFilter, function(v){
+      appState.subjectFilter = v; persistApp(); renderSettings(); renderList();
+    });
+    renderChipGroup(document.getElementById("set-sortmode"), [
+      {value:"urgent", label:"あやふや優先"},
+      {value:"new", label:"新しい順"}
+    ], appState.sortMode, function(v){ appState.sortMode = v; persistApp(); renderSettings(); });
+    renderChipGroup(document.getElementById("set-goal"), [
+      {value:"5", label:"5枚"}, {value:"10", label:"10枚"}, {value:"15", label:"15枚"}, {value:"free", label:"全部"}
+    ], appState.goal, function(v){ appState.goal = v; persistApp(); renderSettings(); });
+  }
+
+  function renderHome(){
+    document.getElementById("home-cardcount").textContent = cards.length;
+    document.getElementById("home-flagcount").textContent = Logic.countFlagged(cards);
+    document.getElementById("home-streak").textContent = appState.streak || 0;
+    document.getElementById("btn-go-review").disabled = cards.length === 0;
+  }
+
+  function renderCreateSubjects(){
+    renderChipGroup(document.getElementById("create-subject"), Logic.SUBJECTS.map(function(s){ return {value:s, label:s}; }), createSubject, function(v){
+      createSubject = v; renderCreateSubjects();
+    });
+  }
+
+  function startReview(){
+    reviewQueue = Logic.buildQueue(cards, appState.subjectFilter, appState.sortMode, appState.goal);
+    reviewIndex = 0;
+    reviewFlipped = false;
+    reviewedToday = [];
+    renderReview();
+    showScreen("screen-review");
+  }
+
+  function renderReview(){
+    var empty = document.getElementById("review-empty");
+    var cardBox = document.getElementById("review-card");
+    var flipBtn = document.getElementById("btn-flip");
+    var judge = document.getElementById("review-judge");
+    if (reviewQueue.length === 0){
+      empty.style.display = "block";
+      cardBox.style.display = "none";
+      flipBtn.style.display = "none";
+      judge.style.display = "none";
+      document.getElementById("review-progress").textContent = "0 / 0";
+      return;
+    }
+    if (reviewIndex >= reviewQueue.length){
+      goSummary();
+      return;
+    }
+    empty.style.display = "none";
+    cardBox.style.display = "block";
+    var c = reviewQueue[reviewIndex];
+    document.getElementById("review-progress").textContent = (reviewIndex+1) + " / " + reviewQueue.length;
+    document.getElementById("review-subject-pill").textContent = c.subject;
+    var flagPill = document.getElementById("review-flag-pill");
+    flagPill.style.display = Logic.isFlagged(c) ? "inline-block" : "none";
+    reviewFlipped = false;
+    document.getElementById("review-front-text").textContent = c.front;
+    document.getElementById("review-tap-hint").textContent = "タップすると答えが見えます";
+    flipBtn.style.display = "block";
+    flipBtn.textContent = "答えを見る";
+    judge.style.display = "none";
+  }
+
+  function flipCard(){
+    if (reviewQueue.length === 0) return;
+    var c = reviewQueue[reviewIndex];
+    reviewFlipped = !reviewFlipped;
+    if (reviewFlipped){
+      document.getElementById("review-front-text").textContent = c.back;
+      document.getElementById("review-tap-hint").textContent = "これが答え。できたかどうかを選んでね";
+      document.getElementById("btn-flip").style.display = "none";
+      document.getElementById("review-judge").style.display = "flex";
+    }
+  }
+
+  function judgeCard(isCorrect){
+    var c = reviewQueue[reviewIndex];
+    var updated = Logic.applyReview(c, isCorrect, new Date());
+    var idx = cards.findIndex(function(x){ return x.id === c.id; });
+    if (idx !== -1){ cards[idx] = updated; }
+    persistCards();
+    reviewedToday.push(updated);
+    reviewIndex += 1;
+    renderReview();
+  }
+
+  function goSummary(){
+    touchActiveDay();
+    document.getElementById("summary-tonight").textContent = Logic.pickTonightTask(cards);
+    var nextIso = Logic.nextReviewDate(cards);
+    if (nextIso){
+      document.getElementById("summary-nextdate").textContent = Logic.formatDateJP(new Date(nextIso));
+      document.getElementById("summary-nextcap").textContent = "もっとも近い復習予定日";
+    } else {
+      document.getElementById("summary-nextdate").textContent = "-";
+      document.getElementById("summary-nextcap").textContent = "カードを作ると、ここに予定日が出ます";
+    }
+    document.getElementById("summary-totalcount").textContent = cards.length;
+    document.getElementById("summary-flagcount").textContent = Logic.countFlagged(cards);
+    document.getElementById("summary-streak").textContent = appState.streak || 0;
+    showScreen("screen-summary");
+  }
+
+  function renderList(){
+    var filtered = Logic.filterBySubject(cards, appState.subjectFilter);
+    var rows = document.getElementById("list-rows");
+    var empty = document.getElementById("list-empty");
+    rows.innerHTML = "";
+    if (filtered.length === 0){
+      empty.style.display = "block";
+      return;
+    }
+    empty.style.display = "none";
+    Logic.sortCards(filtered, "urgent").forEach(function(c){
+      var row = document.createElement("div");
+      row.className = "list-row";
+      var flagHtml = Logic.isFlagged(c) ? '<span class="tag-pill flagged">要注意</span>' : "";
+      row.innerHTML =
+        '<div class="tagline"><span class="tag-pill">' + c.subject + '</span>' + flagHtml + '</div>' +
+        '<div class="f"></div>' +
+        '<div class="b"></div>' +
+        '<div class="meta">まちがえた回数:' + (c.wrongCount||0) + '回・次回復習:' + (c.nextReviewAt ? Logic.formatDateJP(new Date(c.nextReviewAt)) : "-") + '</div>';
+      row.querySelector(".f").textContent = "表: " + c.front;
+      row.querySelector(".b").textContent = "裏: " + c.back;
+      var delBtn = document.createElement("button");
+      delBtn.className = "del-btn";
+      delBtn.textContent = "このカードを削除";
+      delBtn.addEventListener("click", function(){
+        cards = cards.filter(function(x){ return x.id !== c.id; });
+        persistCards();
+        renderList(); renderHome();
+      });
+      row.appendChild(delBtn);
+      rows.appendChild(row);
+    });
+  }
+
+  function saveNewCard(){
+    var front = document.getElementById("create-front").value.trim();
+    var back = document.getElementById("create-back").value.trim();
+    if (!front || !back){
+      alert("表と裏、どちらも書いてね。");
+      return;
+    }
+    var now = new Date();
+    var card = {
+      id: "c" + Date.now() + Math.floor(Math.random()*1000),
+      subject: createSubject,
+      front: front,
+      back: back,
+      wrongCount: 0,
+      correctStreak: 0,
+      createdAt: Logic.isoDateOnly(now),
+      lastReviewedAt: null,
+      nextReviewAt: Logic.isoDateOnly(now)
+    };
+    cards.push(card);
+    persistCards();
+    document.getElementById("create-front").value = "";
+    document.getElementById("create-back").value = "";
+    renderHome();
+    showScreen("screen-home");
+  }
+
+  // ---- イベント登録 ----
+  document.getElementById("btn-go-create").addEventListener("click", function(){
+    renderCreateSubjects();
+    showScreen("screen-create");
+  });
+  document.getElementById("btn-go-review").addEventListener("click", startReview);
+  document.getElementById("btn-go-list").addEventListener("click", function(){ renderList(); showScreen("screen-list"); });
+  document.getElementById("btn-go-summary").addEventListener("click", goSummary);
+  document.getElementById("btn-save-card").addEventListener("click", saveNewCard);
+  document.getElementById("btn-back-from-create").addEventListener("click", function(){ showScreen("screen-home"); });
+  document.getElementById("btn-flip").addEventListener("click", flipCard);
+  document.getElementById("btn-judge-ok").addEventListener("click", function(){ judgeCard(true); });
+  document.getElementById("btn-judge-ng").addEventListener("click", function(){ judgeCard(false); });
+  document.getElementById("btn-back-from-review").addEventListener("click", function(){ touchActiveDay(); renderHome(); showScreen("screen-home"); });
+  document.getElementById("btn-summary-review").addEventListener("click", startReview);
+  document.getElementById("btn-back-from-summary").addEventListener("click", function(){ renderHome(); showScreen("screen-home"); });
+  document.getElementById("btn-back-from-list").addEventListener("click", function(){ renderHome(); showScreen("screen-home"); });
+
+  // ---- 初期表示 ----
+  renderSettings();
+  renderHome();
+})();
+</script>
+</body>
+</html>
