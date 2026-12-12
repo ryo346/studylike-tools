@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>5科目バランスログ</title>
+<style>
+  :root{
+    --navy:#1f2d4a;
+    --navy-deep:#17213a;
+    --gray-bg:#f3f4f6;
+    --gray-line:#dfe2e8;
+    --gray-text:#5b6372;
+    --white:#ffffff;
+    --accent:#d9731f;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--gray-bg);
+    color:var(--navy);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+    font-size:15px;
+    line-height:1.75;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{
+    max-width:460px;
+    margin:0 auto;
+    padding:20px 18px 60px;
+  }
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:16px;
+  }
+  .brand{
+    font-size:13px;
+    color:var(--gray-text);
+    letter-spacing:.03em;
+  }
+  .gear{
+    background:none;
+    border:1px solid var(--gray-line);
+    color:var(--gray-text);
+    border-radius:10px;
+    min-width:44px;
+    min-height:44px;
+    font-size:13px;
+    padding:0 12px;
+  }
+  h1{
+    font-size:21px;
+    margin:4px 0 10px;
+    line-height:1.5;
+  }
+  h2{
+    font-size:17px;
+    margin:0 0 10px;
+  }
+  p{margin:0 0 12px;}
+  .card{
+    background:var(--white);
+    border:1px solid var(--gray-line);
+    border-radius:14px;
+    padding:18px;
+    margin-bottom:16px;
+  }
+  .muted{color:var(--gray-text); font-size:13px;}
+  .btn{
+    display:block;
+    width:100%;
+    min-height:48px;
+    border-radius:12px;
+    border:none;
+    background:var(--navy);
+    color:#fff;
+    font-size:16px;
+    font-weight:600;
+    padding:12px 16px;
+    margin-top:8px;
+    cursor:pointer;
+  }
+  .btn:active{opacity:.85;}
+  .btn.secondary{
+    background:var(--white);
+    color:var(--navy);
+    border:1px solid var(--navy);
+  }
+  .btn.accent{background:var(--accent);}
+  .btn[disabled]{background:#b9bfc9; color:#fff; cursor:not-allowed;}
+  .chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:14px;
+  }
+  .chip{
+    min-height:44px;
+    padding:0 16px;
+    border-radius:22px;
+    border:1.5px solid var(--gray-line);
+    background:var(--white);
+    color:var(--navy);
+    font-size:14px;
+    display:flex;
+    align-items:center;
+    cursor:pointer;
+  }
+  .chip.on{
+    border-color:var(--navy);
+    background:var(--navy);
+    color:#fff;
+    font-weight:600;
+  }
+  .chip.wide{padding:0 20px;}
+  label.field-label{
+    display:block;
+    font-size:13px;
+    color:var(--gray-text);
+    margin-bottom:8px;
+    font-weight:600;
+  }
+  .stepper{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:14px;
+  }
+  .stepper button{
+    width:46px;height:46px;
+    border-radius:10px;
+    border:1px solid var(--gray-line);
+    background:var(--gray-bg);
+    font-size:20px;
+    color:var(--navy);
+  }
+  .stepper .val{
+    min-width:84px;
+    text-align:center;
+    font-size:19px;
+    font-weight:700;
+  }
+  .hint{
+    font-size:12.5px;
+    color:var(--accent);
+    margin-top:-6px;
+    margin-bottom:10px;
+    min-height:16px;
+  }
+  .bar-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .bar-label{
+    width:52px;
+    font-size:13px;
+    color:var(--navy);
+    flex-shrink:0;
+  }
+  .bar-track{
+    flex:1;
+    background:var(--gray-bg);
+    border-radius:8px;
+    height:16px;
+    overflow:hidden;
+    border:1px solid var(--gray-line);
+  }
+  .bar-fill{
+    height:100%;
+    background:var(--navy);
+    border-radius:8px 0 0 8px;
+  }
+  .bar-fill.weak{background:var(--accent);}
+  .bar-min{
+    width:46px;
+    text-align:right;
+    font-size:12.5px;
+    color:var(--gray-text);
+    flex-shrink:0;
+  }
+  .result-box{
+    background:var(--navy);
+    color:#fff;
+    border-radius:14px;
+    padding:18px;
+    margin-bottom:16px;
+  }
+  .result-box h2{color:#fff;}
+  .result-box .big{
+    font-size:16px;
+    font-weight:700;
+    line-height:1.7;
+  }
+  .result-box .muted{color:#c7ccd8;}
+  .streak{
+    display:inline-block;
+    background:var(--accent);
+    color:#fff;
+    border-radius:20px;
+    padding:4px 12px;
+    font-size:13px;
+    font-weight:700;
+    margin-bottom:10px;
+  }
+  table.log-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+  }
+  table.log-table th, table.log-table td{
+    border-bottom:1px solid var(--gray-line);
+    padding:7px 4px;
+    text-align:left;
+  }
+  table.log-table th{color:var(--gray-text); font-weight:600;}
+  .screen{display:none;}
+  .screen.active{display:block;}
+  .cta-line{
+    background:#fff;
+    border:1.5px solid var(--accent);
+    border-radius:14px;
+    padding:16px;
+    margin-top:4px;
+  }
+  .cta-line .label{
+    display:inline-block;
+    background:var(--accent);
+    color:#fff;
+    font-size:12px;
+    font-weight:700;
+    border-radius:6px;
+    padding:2px 8px;
+    margin-bottom:8px;
+  }
+  .footer-link{
+    text-align:center;
+    margin-top:18px;
+  }
+  .footer-link button{
+    background:none;
+    border:none;
+    color:var(--gray-text);
+    font-size:13px;
+    text-decoration:underline;
+    min-height:44px;
+  }
+  .sched-item{
+    display:flex;
+    gap:10px;
+    padding:9px 0;
+    border-bottom:1px solid var(--gray-line);
+  }
+  .sched-item:last-child{border-bottom:none;}
+  .sched-day{
+    width:68px;
+    flex-shrink:0;
+    font-size:13px;
+    font-weight:700;
+    color:var(--accent);
+  }
+  .sched-text{font-size:14px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">Studylike塾 / 冬休み学習ログ</div>
+    <button class="gear" id="btnSettings" type="button">設定</button>
+  </div>
+
+  <!-- INTRO -->
+  <div class="screen" id="screenIntro">
+    <h1>気づいたら1科目だけ放置、を防ぐ<br>「5科目バランスログ」</h1>
+    <div class="card">
+      <p>部活のある日とない日で、勉強する科目が気分で決まってしまうこと、ない?</p>
+      <p>そのままだと、得意科目ばかり触れて、本当は手をつけるべき科目がどんどん後回しになっていく。</p>
+      <p>このツールは、<b>科目と時間を記録するだけ</b>で、「今、どの科目が手薄か」をグラフで見せてくれるよ。今の自分の位置がわかれば、今夜やることも自然と決まる。</p>
+      <button class="btn accent" id="btnStart" type="button">はじめる(30秒で設定)</button>
+    </div>
+  </div>
+
+  <!-- SETUP -->
+  <div class="screen" id="screenSetup">
+    <h1>最初に3つだけ教えて</h1>
+    <div class="card">
+      <label class="field-label">①今の学年</label>
+      <div class="chip-row" id="gradeChips">
+        <div class="chip" data-grade="高1">高1</div>
+        <div class="chip" data-grade="高2">高2</div>
+        <div class="chip" data-grade="高3">高3</div>
+      </div>
+
+      <label class="field-label">②バランスを見たい科目(いくつでも選べる)</label>
+      <div class="chip-row" id="subjectChips">
+        <div class="chip" data-subject="英語">英語</div>
+        <div class="chip" data-subject="国語">国語</div>
+        <div class="chip" data-subject="数学">数学</div>
+        <div class="chip" data-subject="理科">理科</div>
+        <div class="chip" data-subject="社会">社会</div>
+        <div class="chip" data-subject="その他">その他(小論文等)</div>
+      </div>
+      <div class="hint" id="subjectHint"></div>
+
+      <label class="field-label">③部活がある日、勉強にどれくらい使える?(目安)</label>
+      <div class="chip-row" id="timeChips">
+        <div class="chip" data-time="30">30分</div>
+        <div class="chip" data-time="60">60分</div>
+        <div class="chip" data-time="90">90分</div>
+        <div class="chip" data-time="120">120分以上</div>
+        <div class="chip" data-time="0">まだわからない</div>
+      </div>
+
+      <button class="btn accent" id="btnSetupNext" type="button" disabled>記録をはじめる</button>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div class="screen" id="screenLog">
+    <h1>今日の1件を記録</h1>
+    <div class="card">
+      <p class="muted" id="todayLabel"></p>
+      <label class="field-label">①今日やった科目</label>
+      <div class="chip-row" id="logSubjectChips"></div>
+
+      <label class="field-label">②やった時間</label>
+      <div class="stepper">
+        <button type="button" id="minusMin">−5</button>
+        <div class="val"><span id="minVal">15</span>分</div>
+        <button type="button" id="plusMin">+5</button>
+      </div>
+
+      <label class="field-label">③やってみた感じ</label>
+      <div class="chip-row" id="feelingChips">
+        <div class="chip" data-feeling="良い">良い感じ</div>
+        <div class="chip" data-feeling="ふつう">ふつう</div>
+        <div class="chip" data-feeling="きつい">きつかった</div>
+      </div>
+
+      <div class="hint" id="logHint"></div>
+      <button class="btn accent" id="btnSaveLog" type="button" disabled>記録して結果を見る</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="screenResult">
+    <h1>あなたの今のバランス</h1>
+
+    <div class="card">
+      <h2>科目別 合計時間(直近7日間)</h2>
+      <div id="barChart"></div>
+      <p class="muted" id="weakNote"></p>
+    </div>
+
+    <div class="result-box">
+      <span class="streak" id="streakBadge">記録0日目</span>
+      <h2>①今夜やる1つのこと</h2>
+      <p class="big" id="tonightTask"></p>
+    </div>
+
+    <div class="card">
+      <h2>②これからの予定(日付つき)</h2>
+      <div id="scheduleBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>③今までの記録</h2>
+      <table class="log-table" id="logTable">
+        <thead><tr><th>日付</th><th>科目</th><th>時間</th><th>感じ</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="muted" style="margin-top:10px;">この記録はこの端末に保存されるから、また開けばそのまま続きから見られるよ。</p>
+    </div>
+
+    <div class="cta-line">
+      <span class="label">一歩先の提案</span>
+      <p>手薄な科目が1つに決まったら、それを放置しない組み方を一緒に考えよう。公式LINEに「ばらんす」と送って、今の記録を見ながら相談してみて。</p>
+      <p class="muted" style="margin-bottom:0;">ちなみに、今グラフを見て、一番ドキッとした科目はどれ?</p>
+    </div>
+
+    <button class="btn secondary" id="btnAddMore" type="button">もう1件記録する</button>
+    <div class="footer-link"><button type="button" id="btnEditSettings">学年・科目・時間の設定を変える</button></div>
+  </div>
+
+</div>
+
+<script>
+/* ========= 純粋ロジック(Node.jsのテストからもそのまま読み込める部分) ========= */
+
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function fmtDate(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+function fmtDateJp(d){ return (d.getMonth()+1) + '/' + d.getDate(); }
+
+function daysUntil(targetISO, fromDate){
+  var from = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+  var parts = targetISO.split('-').map(Number);
+  var target = new Date(parts[0], parts[1]-1, parts[2]);
+  return Math.round((target - from) / 86400000);
+}
+
+function targetDateForGrade(grade){
+  if (grade === '高3') return { iso:'2027-01-16', label:'共通テスト' };
+  return { iso:'2027-01-08', label:'3学期スタート' };
+}
+
+function subjectTotals(logs, subjects, sinceDate){
+  var totals = {};
+  subjects.forEach(function(s){ totals[s] = 0; });
+  logs.forEach(function(l){
+    if (!totals.hasOwnProperty(l.subject)) return;
+    if (sinceDate && l.date < sinceDate) return;
+    totals[l.subject] += l.minutes;
+  });
+  return totals;
+}
+
+function pickWeakestSubject(totals, subjects){
+  if (!subjects || subjects.length === 0) return null;
+  var min = Infinity, pick = subjects[0];
+  subjects.forEach(function(s){
+    var v = totals.hasOwnProperty(s) ? totals[s] : 0;
+    if (v < min){ min = v; pick = s; }
+  });
+  return pick;
+}
+
+function computeStreak(logs, today){
+  var daysSet = {};
+  logs.forEach(function(l){ daysSet[l.date] = true; });
+  var streak = 0;
+  var cur = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  while (daysSet[fmtDate(cur)]){
+    streak++;
+    cur.setDate(cur.getDate() - 1);
+  }
+  return streak;
+}
+
+function lastFeelingForSubject(logs, subject){
+  for (var i = logs.length - 1; i >= 0; i--){
+    if (logs[i].subject === subject) return logs[i].feeling;
+  }
+  return null;
+}
+
+function feelingTask(subject, feeling){
+  if (!subject) return '科目を1つ以上選ぶと、今夜やることが決まるよ。';
+  if (feeling === null) return subject + 'はまだ1回も記録がない。今夜はとりあえず15分だけ手をつけて、最初の1件を記録してみよう。';
+  if (feeling === '良い') return subject + 'は他より手薄だけど、今のやり方は悪くなさそう。今夜は' + subject + 'を10分だけ復習して、今の調子を崩さないようにしよう。';
+  if (feeling === 'きつい') return subject + 'が一番手薄で、しかも前回はきつかった科目。今夜は10分だけ、今日やった中で一番簡単だった1問をもう1回解き直してみよう。';
+  return subject + 'が一番手薄になってる。今夜は20分だけ、今日の範囲をノートで見返してみよう。';
+}
+
+function buildTonightMessage(weakestSubject, logs){
+  if (!weakestSubject) return '科目を1つ以上選ぶと、今夜やることが決まるよ。';
+  var feeling = lastFeelingForSubject(logs, weakestSubject);
+  return feelingTask(weakestSubject, feeling);
+}
+
+function buildSchedule(grade, today, weakestSubject){
+  var t = targetDateForGrade(grade);
+  var d = daysUntil(t.iso, today);
+  var items = [];
+  var subj = weakestSubject || '手薄な科目';
+  if (d <= 0){
+    items.push({ day:'今日', text: t.label + 'の目安日はもう目の前。' + subj + 'を中心に、できる範囲の最終チェックをしよう。' });
+    return { headline: t.label + 'まで、あとわずか。', items: items };
+  }
+  for (var i = 1; i <= 3; i++){
+    var dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+    var label = fmtDateJp(dt);
+    var text;
+    if (i === 1) text = subj + 'を20分だけ。苦手の芽を今日のうちに摘む日。';
+    else if (i === 2) text = '前の日に' + subj + 'でやった内容を5分だけ見返す日。';
+    else text = '他の科目も1つ触れて、バランスを崩さない日。';
+    items.push({ day: label, text: text });
+  }
+  items.push({ day: t.label + 'まで', text: '残り' + d + '日。' + subj + 'を後回しにしない週を積み重ねよう。' });
+  return { headline: t.label + 'まで残り' + d + '日。', items: items };
+}
+
+/* ========= ここから下はブラウザ専用(DOM操作) ========= */
+var HAS_DOM = (typeof document !== 'undefined');
+
+if (HAS_DOM){
+  (function(){
+    var STORE_KEY = 'sl_balance_log_v1';
+    var SUBJECTS_ALL = ['英語','国語','数学','理科','社会','その他'];
+
+    function loadState(){
+      try{
+        var raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return null;
+        var s = JSON.parse(raw);
+        if (!s || !Array.isArray(s.logs)) return null;
+        return s;
+      }catch(e){ return null; }
+    }
+    function saveState(s){
+      try{ localStorage.setItem(STORE_KEY, JSON.stringify(s)); }catch(e){}
+    }
+
+    var state = loadState() || { grade:null, subjects:[], timeBudget:null, logs:[] };
+
+    var screens = {
+      intro: document.getElementById('screenIntro'),
+      setup: document.getElementById('screenSetup'),
+      log: document.getElementById('screenLog'),
+      result: document.getElementById('screenResult')
+    };
+    function show(name){
+      Object.keys(screens).forEach(function(k){
+        screens[k].classList.toggle('active', k === name);
+      });
+      window.scrollTo(0,0);
+    }
+
+    function toggleChipGroup(containerId, attr, multi, onChange){
+      var container = document.getElementById(containerId);
+      var chips = container.querySelectorAll('.chip');
+      chips.forEach(function(chip){
+        chip.addEventListener('click', function(){
+          var v = chip.getAttribute(attr);
+          if (multi){
+            chip.classList.toggle('on');
+          } else {
+            chips.forEach(function(c){ c.classList.remove('on'); });
+            chip.classList.add('on');
+          }
+          onChange(v, chip.classList.contains('on'));
+        });
+      });
+    }
+
+    /* ---- SETUP SCREEN ---- */
+    var setupGrade = null;
+    var setupSubjects = [];
+    var setupTime = null;
+
+    toggleChipGroup('gradeChips', 'data-grade', false, function(v){ setupGrade = v; checkSetupReady(); });
+    toggleChipGroup('subjectChips', 'data-subject', true, function(v, on){
+      if (on){ if (setupSubjects.indexOf(v) === -1) setupSubjects.push(v); }
+      else { setupSubjects = setupSubjects.filter(function(s){ return s !== v; }); }
+      checkSetupReady();
+    });
+    toggleChipGroup('timeChips', 'data-time', false, function(v){ setupTime = v; checkSetupReady(); });
+
+    function checkSetupReady(){
+      var hint = document.getElementById('subjectHint');
+      var ok = setupGrade && setupSubjects.length > 0 && setupTime !== null;
+      document.getElementById('btnSetupNext').disabled = !ok;
+      hint.textContent = (setupSubjects.length === 0) ? '※科目は1つ以上選んでね' : '';
+    }
+
+    document.getElementById('btnStart').addEventListener('click', function(){
+      if (state.grade && state.subjects.length){
+        renderLogScreen();
+        renderResult();
+        show('result');
+      } else {
+        show('setup');
+      }
+    });
+
+    document.getElementById('btnSetupNext').addEventListener('click', function(){
+      state.grade = setupGrade;
+      state.subjects = setupSubjects.slice();
+      state.timeBudget = setupTime;
+      saveState(state);
+      renderLogScreen();
+      show('log');
+    });
+
+    document.getElementById('btnEditSettings').addEventListener('click', function(){
+      setupGrade = state.grade; setupSubjects = state.subjects.slice(); setupTime = state.timeBudget;
+      document.querySelectorAll('#gradeChips .chip').forEach(function(c){ c.classList.toggle('on', c.getAttribute('data-grade') === setupGrade); });
+      document.querySelectorAll('#subjectChips .chip').forEach(function(c){ c.classList.toggle('on', setupSubjects.indexOf(c.getAttribute('data-subject')) !== -1); });
+      document.querySelectorAll('#timeChips .chip').forEach(function(c){ c.classList.toggle('on', c.getAttribute('data-time') === setupTime); });
+      checkSetupReady();
+      show('setup');
+    });
+    document.getElementById('btnSettings').addEventListener('click', function(){
+      document.getElementById('btnEditSettings').click();
+    });
+
+    /* ---- LOG SCREEN ---- */
+    var logSubject = null;
+    var logMinutes = 15;
+    var logFeeling = null;
+
+    function renderLogScreen(){
+      document.getElementById('todayLabel').textContent = '今日: ' + fmtDateJp(new Date()) + '  /  対象科目: ' + state.subjects.join('・');
+      var box = document.getElementById('logSubjectChips');
+      box.innerHTML = '';
+      state.subjects.forEach(function(s){
+        var chip = document.createElement('div');
+        chip.className = 'chip';
+        chip.setAttribute('data-subject', s);
+        chip.textContent = s;
+        chip.addEventListener('click', function(){
+          box.querySelectorAll('.chip').forEach(function(c){ c.classList.remove('on'); });
+          chip.classList.add('on');
+          logSubject = s;
+          checkLogReady();
+        });
+        box.appendChild(chip);
+      });
+      logSubject = null; logFeeling = null; logMinutes = 15;
+      document.getElementById('minVal').textContent = logMinutes;
+      document.querySelectorAll('#feelingChips .chip').forEach(function(c){ c.classList.remove('on'); });
+      checkLogReady();
+    }
+
+    document.getElementById('minusMin').addEventListener('click', function(){
+      logMinutes = Math.max(5, logMinutes - 5);
+      document.getElementById('minVal').textContent = logMinutes;
+    });
+    document.getElementById('plusMin').addEventListener('click', function(){
+      logMinutes = Math.min(240, logMinutes + 5);
+      document.getElementById('minVal').textContent = logMinutes;
+    });
+    toggleChipGroup('feelingChips', 'data-feeling', false, function(v){ logFeeling = v; checkLogReady(); });
+
+    function checkLogReady(){
+      var hint = document.getElementById('logHint');
+      var ok = logSubject && logFeeling;
+      document.getElementById('btnSaveLog').disabled = !ok;
+      hint.textContent = (!logSubject) ? '※科目を1つ選んでね' : (!logFeeling ? '※感じを1つ選んでね' : '');
+    }
+
+    document.getElementById('btnSaveLog').addEventListener('click', function(){
+      var today = new Date();
+      state.logs.push({ date: fmtDate(today), subject: logSubject, minutes: logMinutes, feeling: logFeeling });
+      saveState(state);
+      renderResult();
+      show('result');
+    });
+
+    document.getElementById('btnAddMore').addEventListener('click', function(){
+      renderLogScreen();
+      show('log');
+    });
+
+    /* ---- RESULT SCREEN ---- */
+    function renderResult(){
+      var today = new Date();
+      var sevenAgo = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6);
+      var totals = subjectTotals(state.logs, state.subjects, fmtDate(sevenAgo));
+      var maxVal = Math.max(1, Object.keys(totals).reduce(function(m,k){ return Math.max(m, totals[k]); }, 0));
+      var weakest = pickWeakestSubject(totals, state.subjects);
+
+      var chart = document.getElementById('barChart');
+      chart.innerHTML = '';
+      state.subjects.forEach(function(s){
+        var v = totals[s] || 0;
+        var row = document.createElement('div');
+        row.className = 'bar-row';
+        var pct = Math.max(4, Math.round((v / maxVal) * 100));
+        row.innerHTML =
+          '<div class="bar-label">' + s + '</div>' +
+          '<div class="bar-track"><div class="bar-fill' + (s === weakest ? ' weak' : '') + '" style="width:' + pct + '%"></div></div>' +
+          '<div class="bar-min">' + v + '分</div>';
+        chart.appendChild(row);
+      });
+
+      document.getElementById('weakNote').textContent = weakest
+        ? '直近7日間でいちばん時間が少ないのは「' + weakest + '」。'
+        : '記録が増えると、ここにグラフが出てくるよ。';
+
+      document.getElementById('tonightTask').textContent = buildTonightMessage(weakest, state.logs);
+
+      var streak = computeStreak(state.logs, today);
+      document.getElementById('streakBadge').textContent = '記録' + streak + '日目';
+
+      var sched = buildSchedule(state.grade, today, weakest);
+      var schedBox = document.getElementById('scheduleBox');
+      schedBox.innerHTML = '<p class="muted" style="margin-top:0;">' + sched.headline + '</p>';
+      sched.items.forEach(function(it){
+        var row = document.createElement('div');
+        row.className = 'sched-item';
+        row.innerHTML = '<div class="sched-day">' + it.day + '</div><div class="sched-text">' + it.text + '</div>';
+        schedBox.appendChild(row);
+      });
+
+      var tbody = document.querySelector('#logTable tbody');
+      tbody.innerHTML = '';
+      state.logs.slice().reverse().slice(0, 20).forEach(function(l){
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + l.date.slice(5).replace('-','/') + '</td><td>' + l.subject + '</td><td>' + l.minutes + '分</td><td>' + l.feeling + '</td>';
+        tbody.appendChild(tr);
+      });
+      if (state.logs.length === 0){
+        tbody.innerHTML = '<tr><td colspan="4" class="muted">まだ記録がないよ</td></tr>';
+      }
+    }
+
+    /* ---- 初期表示 ---- */
+    if (state.grade && state.subjects.length){
+      renderLogScreen();
+      renderResult();
+      show('result');
+    } else {
+      show('intro');
+    }
+  })();
+}
+</script>
+</body>
+</html>
