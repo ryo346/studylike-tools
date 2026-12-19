@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>冬休みラスト1週間 仕上がり採点チェッカー</title>
+<style>
+  :root{
+    --navy:#1c2b4a;
+    --navy-deep:#13203a;
+    --white:#ffffff;
+    --gray-bg:#f4f5f7;
+    --gray-line:#dfe3e8;
+    --gray-text:#5b6472;
+    --accent:#c0392b;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--gray-bg);
+    color:var(--navy-deep);
+    font-family:-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+    font-size:16px;
+    line-height:1.8;
+    -webkit-text-size-adjust:100%;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:480px;margin:0 auto;padding:0 0 48px;}
+  header.top{padding:18px 16px 16px;background:var(--navy);color:#fff;}
+  header.top .inner{max-width:480px;margin:0 auto;}
+  header.top h1{margin:0;font-size:19px;line-height:1.5;font-weight:700;}
+  header.top p{margin:6px 0 0;font-size:13px;color:#c8cfdc;}
+  .progress{display:flex;gap:4px;padding:10px 16px;max-width:480px;margin:0 auto;}
+  .progress i{flex:1;height:4px;border-radius:2px;background:var(--gray-line);display:block;}
+  .progress i.on{background:var(--accent);}
+  main{padding:4px 16px 0;}
+  .screen{display:none;}
+  .screen.active{display:block;}
+  .card{background:var(--white);border:1px solid var(--gray-line);border-radius:12px;padding:18px 16px;margin:14px 0;}
+  h2{font-size:17px;margin:0 0 10px;line-height:1.6;}
+  p.lead{color:var(--gray-text);font-size:14px;margin:0 0 14px;}
+  .q-label{font-size:13px;font-weight:700;color:var(--navy);margin:0 0 10px;}
+  .opt-list{display:flex;flex-direction:column;gap:8px;}
+  .opt{
+    display:block;width:100%;text-align:left;
+    border:1px solid var(--gray-line);background:#fff;color:var(--navy-deep);
+    border-radius:10px;padding:13px 14px;font-size:15px;line-height:1.5;
+    min-height:44px;cursor:pointer;
+  }
+  .opt:active,.opt.selected{border-color:var(--navy);background:#eef1f6;}
+  .grid-subject{border:1px solid var(--gray-line);border-radius:10px;padding:12px 12px 4px;margin-bottom:10px;}
+  .grid-subject .sname{font-size:14px;font-weight:700;margin-bottom:8px;}
+  .seg{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
+  .seg button{
+    flex:1 1 42%;min-width:70px;min-height:44px;
+    border:1px solid var(--gray-line);background:#fff;border-radius:8px;
+    font-size:13px;color:var(--navy-deep);padding:6px 4px;
+  }
+  .seg button.selected{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .nav-row{display:flex;gap:10px;margin-top:18px;}
+  .btn{
+    display:block;flex:1;text-align:center;min-height:48px;line-height:48px;
+    border-radius:10px;font-size:15px;font-weight:700;border:none;cursor:pointer;
+  }
+  .btn-primary{background:var(--navy);color:#fff;}
+  .btn-ghost{background:#fff;color:var(--navy);border:1px solid var(--gray-line);flex:0 0 84px;}
+  .btn[disabled]{opacity:.4;}
+  .hint{font-size:12px;color:var(--gray-text);margin-top:10px;}
+  .result-card{background:var(--navy);color:#fff;border-radius:14px;padding:22px 18px;margin:16px 0;}
+  .result-card .score{font-size:40px;font-weight:800;line-height:1;}
+  .result-card .score small{font-size:16px;font-weight:600;}
+  .result-card .type-name{font-size:16px;font-weight:700;margin-top:4px;}
+  .result-card .lead{color:#d7dcea;font-size:13px;margin-top:8px;}
+  .block-title{font-size:13px;font-weight:700;color:var(--accent);margin:0 0 6px;}
+  .plan-item{border-left:3px solid var(--navy);padding:4px 0 4px 10px;margin-bottom:10px;font-size:14px;}
+  .plan-item b{display:block;font-size:12px;color:var(--gray-text);font-weight:700;margin-bottom:2px;}
+  .book-box{background:var(--gray-bg);border-radius:10px;padding:12px;font-size:14px;margin-bottom:4px;}
+  .book-box .bt{font-weight:700;}
+  .fallback-note{font-size:12px;color:var(--gray-text);margin-top:6px;}
+  .saved-banner{background:#eef1f6;border:1px solid var(--gray-line);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .saved-banner button{min-height:40px;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:8px;padding:0 12px;font-size:13px;}
+  footer.cta{background:#fff;border:1px solid var(--gray-line);border-radius:12px;padding:16px;margin-top:16px;font-size:14px;}
+  footer.cta .ttl{font-weight:700;margin-bottom:6px;color:var(--navy);}
+  .copy-row{margin-top:14px;}
+  .copy-row button{width:100%;}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy-deep);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;}
+  .toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="inner">
+      <h1>冬休みラスト1週間<br>仕上がり採点チェッカー</h1>
+      <p>6つの質問に答えるだけ(約90秒)。今夜やる1つと、1/8までの日付つき計画が出るよ。</p>
+    </div>
+  </header>
+  <div class="progress" id="progress"></div>
+  <main>
+
+    <section class="screen active" id="screen-intro">
+      <div class="card">
+        <h2>冬休み、仕上がり具合はどれくらい?</h2>
+        <p class="lead">学年・模試の偏差値帯・冬休み課題の進み具合・5教科それぞれの手応え・使える時間を選ぶと、点数とタイプ、一番あやしい教科のおすすめ本、今夜やる1つ、1/8(新学期想定)までの日付つき計画が出るよ。結果はこの端末に保存されるから、あとで見返せるよ。</p>
+        <button class="btn btn-primary" style="width:100%" onclick="goTo(1)">はじめる</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-1">
+      <div class="card">
+        <div class="q-label">Q1. 今の学年は?</div>
+        <div class="opt-list" data-group="grade">
+          <button class="opt" data-value="g1">高1</button>
+          <button class="opt" data-value="g2">高2</button>
+          <button class="opt" data-value="g3">高3・既卒</button>
+          <button class="opt" data-value="other">まだ決めていない・その他</button>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-ghost" onclick="goBack()">戻る</button>
+        <button class="btn btn-primary" id="next-1" disabled onclick="goTo(2)">次へ</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-2">
+      <div class="card">
+        <div class="q-label">Q2. 直近の模試の偏差値帯は?(全統模試の目安)</div>
+        <div class="opt-list" data-group="hensachi">
+          <button class="opt" data-value="h44">44以下</button>
+          <button class="opt" data-value="h45">45〜49</button>
+          <button class="opt" data-value="h50">50〜54</button>
+          <button class="opt" data-value="h55">55〜59</button>
+          <button class="opt" data-value="h60">60以上</button>
+          <button class="opt" data-value="unknown">わからない</button>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-ghost" onclick="goBack()">戻る</button>
+        <button class="btn btn-primary" id="next-2" disabled onclick="goTo(3)">次へ</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-3">
+      <div class="card">
+        <div class="q-label">Q3. 冬休みの課題・勉強全体の進み具合は?</div>
+        <div class="opt-list" data-group="progress">
+          <button class="opt" data-value="done">ほぼ全部終わった</button>
+          <button class="opt" data-value="half">半分くらい</button>
+          <button class="opt" data-value="none">ほとんど手つかず</button>
+          <button class="opt" data-value="weak">課題より苦手対策を優先してきた</button>
+          <button class="opt" data-value="unknown">わからない・把握していない</button>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-ghost" onclick="goBack()">戻る</button>
+        <button class="btn btn-primary" id="next-3" disabled onclick="goTo(4)">次へ</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-4">
+      <div class="card">
+        <h2>Q4. 5教科、それぞれの今の手応えは?</h2>
+        <p class="lead">教科ごとに1つずつ選んでね。「わからない・対象外」でもOK。</p>
+        <div id="subject-grid"></div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-ghost" onclick="goBack()">戻る</button>
+        <button class="btn btn-primary" id="next-4" disabled onclick="afterSubjectGrid()">次へ</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-4b">
+      <div class="card">
+        <div class="q-label" id="sci-label">Q4-補足. 理科はどの科目が中心?</div>
+        <div class="opt-list" data-group="scienceSub">
+          <button class="opt" data-value="phys">物理</button>
+          <button class="opt" data-value="chem">化学</button>
+          <button class="opt" data-value="bio">生物</button>
+          <button class="opt" data-value="undecided">まだ決めていない</button>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-ghost" onclick="goBack()">戻る</button>
+        <button class="btn btn-primary" id="next-4b" disabled onclick="afterScienceSub()">次へ</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-4c">
+      <div class="card">
+        <div class="q-label">Q4-補足. 社会はどの科目が中心?</div>
+        <div class="opt-list" data-group="socialSub">
+          <button class="opt" data-value="nihonshi">日本史</button>
+          <button class="opt" data-value="sekaishi">世界史</button>
+          <button class="opt" data-value="chiri">地理</button>
+          <button class="opt" data-value="koukyou">公共・政治経済</button>
+          <button class="opt" data-value="undecided">まだ決めていない</button>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-ghost" id="back-4c" onclick="goBack()">戻る</button>
+        <button class="btn btn-primary" id="next-4c" disabled onclick="afterSocialSub()">次へ</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-5">
+      <div class="card">
+        <div class="q-label">Q5. 冬休み中、部活はどれくらいある?</div>
+        <div class="opt-list" data-group="bukatsu">
+          <button class="opt" data-value="retired">部活は引退済み・フル受験モード</button>
+          <button class="opt" data-value="busy">週3日以上、部活がある</button>
+          <button class="opt" data-value="light">週0〜2日・ほぼ休み</button>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-ghost" id="back-5" onclick="goBack()">戻る</button>
+        <button class="btn btn-primary" id="next-5" disabled onclick="afterBukatsu()">次へ</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-6">
+      <div class="card">
+        <div class="q-label">Q6. 共通テストを受ける予定は?</div>
+        <div class="opt-list" data-group="examflag">
+          <button class="opt" data-value="yes">受ける</button>
+          <button class="opt" data-value="no">受けない・まだわからない</button>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-ghost" onclick="goBack()">戻る</button>
+        <button class="btn btn-primary" id="next-6" disabled onclick="showResult()">結果を見る</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-result"></section>
+
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script id="logic">
+var BOOK_DB = {
+  eng: {
+    label: "英語(単語)",
+    unit: "10語",
+    books: [
+      { lv: 1, title: "英単語ターゲット1200", pub: "旺文社", diff: "難易度1" },
+      { lv: 2, title: "英単語ターゲット1400", pub: "旺文社", diff: "難易度2" },
+      { lv: 3, title: "英単語ターゲット1900", pub: "旺文社", diff: "難易度3" },
+      { lv: 4, title: "鉄壁(鉄緑会東大英単語熟語)", pub: "KADOKAWA", diff: "難易度4" },
+      { lv: 5, title: "速読英単語 上級編", pub: "Z会", diff: "難易度5" }
+    ]
+  },
+  math: {
+    label: "数学(網羅系)",
+    unit: "1問",
+    books: [
+      { lv: 1, title: "白チャート", pub: "数研出版", diff: "難易度1" },
+      { lv: 2, title: "黄チャート", pub: "数研出版", diff: "難易度2" },
+      { lv: 3, title: "青チャート", pub: "数研出版", diff: "難易度3〜4" },
+      { lv: 4, title: "一対一対応の演習", pub: "東京出版", diff: "難易度4" },
+      { lv: 5, title: "上級問題精講", pub: "旺文社", diff: "難易度5" }
+    ]
+  },
+  jpn: {
+    label: "国語(現代文)",
+    unit: "1項目",
+    books: [
+      { lv: 1, title: "田村のやさしく語る現代文", pub: "代々木ライブラリー", diff: "難易度1" },
+      { lv: 2, title: "船口のゼロから読み解く最強の現代文", pub: "Gakken", diff: "難易度2" },
+      { lv: 3, title: "入試現代文へのアクセス 基本編", pub: "河合出版", diff: "難易度2" },
+      { lv: 4, title: "入試現代文へのアクセス 発展編", pub: "河合出版", diff: "難易度4" },
+      { lv: 5, title: "現代文と格闘する", pub: "河合出版", diff: "難易度5" }
+    ]
+  },
+  phys: {
+    label: "理科:物理",
+    unit: "1項目",
+    books: [
+      { lv: 1, title: "橋元の物理基礎をはじめからていねいに", pub: "東進ブックス", diff: "難易度1" },
+      { lv: 2, title: "物理のエッセンス", pub: "河合出版", diff: "難易度2〜3" },
+      { lv: 3, title: "良問の風 物理", pub: "河合出版", diff: "難易度3" },
+      { lv: 4, title: "名問の森 物理", pub: "河合出版", diff: "難易度4" },
+      { lv: 5, title: "物理 標準問題精講", pub: "旺文社", diff: "難易度4〜5" }
+    ]
+  },
+  chem: {
+    label: "理科:化学",
+    unit: "1項目",
+    books: [
+      { lv: 1, title: "宇宙一わかりやすい高校化学", pub: "学研", diff: "難易度1〜2" },
+      { lv: 2, title: "化学 入門問題精講", pub: "旺文社", diff: "難易度2" },
+      { lv: 3, title: "化学 基礎問題精講", pub: "旺文社", diff: "難易度3" },
+      { lv: 4, title: "実戦 化学重要問題集", pub: "数研出版", diff: "難易度3〜4" },
+      { lv: 5, title: "化学の新演習", pub: "三省堂", diff: "難易度5" }
+    ]
+  },
+  bio: {
+    label: "理科:生物",
+    unit: "1項目",
+    books: [
+      { lv: 1, title: "宇宙一わかりやすい高校生物", pub: "学研", diff: "難易度1〜2" },
+      { lv: 2, title: "生物 入門問題精講", pub: "旺文社", diff: "難易度2" },
+      { lv: 3, title: "生物 基礎問題精講", pub: "旺文社", diff: "難易度3" },
+      { lv: 4, title: "実戦 生物重要問題集", pub: "数研出版", diff: "難易度3〜4" },
+      { lv: 5, title: "生物 標準問題精講", pub: "旺文社", diff: "難易度4〜5" }
+    ]
+  },
+  nihonshi: {
+    label: "社会:日本史",
+    unit: "10問",
+    books: [
+      { lv: 1, title: "金谷の日本史「なぜ」と「流れ」がわかる本", pub: "東進ブックス", diff: "難易度1〜2" },
+      { lv: 2, title: "山川 一問一答 日本史", pub: "山川出版社", diff: "難易度2〜3" },
+      { lv: 3, title: "大学入試 全レベル問題集 日本史(②標準レベル)", pub: "旺文社", diff: "難易度2〜4" },
+      { lv: 4, title: "日本史標準問題精講", pub: "旺文社", diff: "難易度4" },
+      { lv: 5, title: "実力をつける日本史100題", pub: "Z会", diff: "難易度4〜5" }
+    ]
+  },
+  sekaishi: {
+    label: "社会:世界史",
+    unit: "10問",
+    books: [
+      { lv: 1, title: "ナビゲーター世界史", pub: "山川出版社", diff: "難易度2〜3" },
+      { lv: 2, title: "山川 一問一答 世界史", pub: "山川出版社", diff: "難易度2〜3" },
+      { lv: 3, title: "ヨコから見る世界史", pub: "学研", diff: "難易度3〜4" },
+      { lv: 4, title: "HISTORIA 世界史探究精選問題集", pub: "学研", diff: "難易度4" },
+      { lv: 5, title: "実力をつける世界史100題", pub: "Z会", diff: "難易度4〜5" }
+    ]
+  },
+  chiri: {
+    label: "社会:地理",
+    unit: "10問",
+    books: [
+      { lv: 1, title: "村瀬のゼロからわかる地理B", pub: "学研", diff: "難易度1〜2" },
+      { lv: 2, title: "地理ノート(大学入学共通テスト地理総合・地理探究対応)", pub: "山川出版社", diff: "難易度2" },
+      { lv: 3, title: "山川 一問一答 地理", pub: "山川出版社", diff: "難易度2〜3" },
+      { lv: 4, title: "実力をつける地理100題", pub: "Z会", diff: "難易度4" },
+      { lv: 5, title: "実力をつける地理100題", pub: "Z会", diff: "難易度4" }
+    ]
+  },
+  koukyou: {
+    label: "社会:公共・政治経済",
+    unit: "10問",
+    books: [
+      { lv: 1, title: "蔭山の共通テスト公共", pub: "学研", diff: "難易度1〜2" },
+      { lv: 2, title: "蔭山の共通テスト政治・経済", pub: "学研", diff: "難易度2" },
+      { lv: 3, title: "共通テスト 公共、政治・経済 集中講義", pub: "旺文社", diff: "難易度3" },
+      { lv: 4, title: "完全MASTER 政経+公共 問題集", pub: "清水書院", diff: "難易度3" },
+      { lv: 5, title: "完全MASTER 政経+公共 問題集", pub: "清水書院", diff: "難易度3" }
+    ]
+  }
+};
+
+var SUBJECTS = ["eng", "math", "jpn", "science", "social"];
+var SUBJECT_NAME = { eng: "英語", math: "数学", jpn: "国語", science: "理科", social: "社会" };
+var STATE_SCORE = { good: 100, ok: 60, bad: 25, skip: null };
+var PRIORITY = ["math", "eng", "jpn", "science", "social"];
+
+function levelFromHensachi(hensachi, grade) {
+  var map = { h44: 1, h45: 2, h50: 3, h55: 4, h60: 5 };
+  if (hensachi !== "unknown" && map[hensachi]) return map[hensachi];
+  if (grade === "g3") return 3;
+  return 2;
+}
+
+function subjectKey(subject, scienceSub, socialSub) {
+  if (subject === "eng") return "eng";
+  if (subject === "math") return "math";
+  if (subject === "jpn") return "jpn";
+  if (subject === "science") {
+    if (scienceSub === "phys") return "phys";
+    if (scienceSub === "chem") return "chem";
+    if (scienceSub === "bio") return "bio";
+    return "phys";
+  }
+  if (subject === "social") {
+    if (socialSub === "nihonshi") return "nihonshi";
+    if (socialSub === "sekaishi") return "sekaishi";
+    if (socialSub === "chiri") return "chiri";
+    if (socialSub === "koukyou") return "koukyou";
+    return "nihonshi";
+  }
+  return "eng";
+}
+
+function bukatsuTime(bukatsu) {
+  if (bukatsu === "retired") return { busyDay: 240, freeDay: 240 };
+  if (bukatsu === "busy") return { busyDay: 90, freeDay: 180 };
+  return { busyDay: 120, freeDay: 210 };
+}
+
+function scoreLabel(score) {
+  if (score === null) return { name: "まだ測れていないタイプ", lead: "まず1教科だけでも手応えを選んでみると、点数が出せるようになるよ。" };
+  if (score >= 85) return { name: "もう仕上がっているタイプ", lead: "この調子をキープ。伸ばす1点だけ、今のうちに決めておこう。" };
+  if (score >= 70) return { name: "あと一押しタイプ", lead: "大きく崩れてはいない。あやしい教科さえ埋めれば、十分間に合う。" };
+  if (score >= 50) return { name: "今からで十分間に合うタイプ", lead: "この時期にこの点数は珍しくない。今夜からひとつずつ埋めれば戻る。" };
+  if (score >= 30) return { name: "ここが勝負どころタイプ", lead: "正直に点数と向き合えたのが一番の収穫だ。あとは今夜の1つに集中するだけ。" };
+  return { name: "今日からやり直すタイプ", lead: "焦らなくて大丈夫。今日やることを1つに絞れば、ここから十分戻せる。" };
+}
+
+function progressComment(progress) {
+  var m = {
+    done: "課題をほぼ終わらせているのは単純に強い。ここからは量より『あやしい教科』の質を上げる番。",
+    half: "半分終わっているなら、残りより先に『あやしい教科』を1つ片付けた方が効果が大きい。",
+    none: "手つかずでも、今夜1つだけ始めれば十分間に合う。全部を取り返そうとしないこと。",
+    weak: "課題より苦手対策を優先してきたなら、それは正しい判断。課題は3学期開始までに帳尻を合わせられる。",
+    unknown: "まずは現状を把握すること自体が今夜の仕事になる。提出物の残り枚数だけ数えてみて。"
+  };
+  return m[progress] || "";
+}
+
+function pickWeakest(subjectState, scienceSub, socialSub) {
+  var best = null, bestScore = 999;
+  for (var i = 0; i < PRIORITY.length; i++) {
+    var s = PRIORITY[i];
+    var st = subjectState[s];
+    if (!st || st === "skip") continue;
+    var sc = STATE_SCORE[st];
+    if (sc < bestScore) { bestScore = sc; best = s; }
+  }
+  if (best === null) return null;
+  return { subject: best, score: bestScore };
+}
+
+function overallScore(subjectState) {
+  var total = 0, n = 0;
+  for (var s in subjectState) {
+    var st = subjectState[s];
+    if (st && st !== "skip") { total += STATE_SCORE[st]; n++; }
+  }
+  if (n === 0) return null;
+  return Math.round(total / n);
+}
+
+function buildResult(input) {
+  var grade = input.grade, hensachi = input.hensachi, progress = input.progress,
+      subjectState = input.subjectState, scienceSub = input.scienceSub, socialSub = input.socialSub,
+      bukatsu = input.bukatsu, examflag = input.examflag;
+
+  var score = overallScore(subjectState);
+  var label = scoreLabel(score);
+  var weak = pickWeakest(subjectState, scienceSub, socialSub);
+
+  var book = null, subj = null, tonight = "";
+  var fallbackNote = "";
+  if (weak) {
+    var lv = levelFromHensachi(hensachi, grade);
+    var sKey = subjectKey(weak.subject, scienceSub, socialSub);
+    subj = BOOK_DB[sKey];
+    book = subj.books[lv - 1];
+    tonight = "今夜は『" + book.title + "』を10分だけ開いて、最初の" + subj.unit + "だけ進める。";
+    if (hensachi === "unknown") fallbackNote += "偏差値が分からないので、学年から目安のレベルにしています。";
+    if (weak.subject === "science" && scienceSub === "undecided") fallbackNote += (fallbackNote ? " " : "") + "理科の科目が未定なので、ひとまず物理で表示しています。";
+    if (weak.subject === "social" && socialSub === "undecided") fallbackNote += (fallbackNote ? " " : "") + "社会の科目が未定なので、ひとまず日本史で表示しています。";
+  } else {
+    tonight = "今夜は、5教科のうち一番気になる1教科だけ選んで、問題集を10分だけ開いてみて。";
+  }
+
+  var time = bukatsuTime(bukatsu);
+  var timeLine = "部活がある日は" + time.busyDay + "分、ない日は" + time.freeDay + "分が目安。";
+
+  var plan = [];
+  if (grade === "g3" && examflag === "yes") {
+    plan = [
+      { d: "12/28(月)〜1/3(日)", t: "過去問1年分+" + (book ? "『" + book.title + "』であやしい教科を最終底上げ" : "あやしい教科の最終底上げ") },
+      { d: "1/4(月)〜1/10(日)", t: "新しい問題集には手を出さず、過去問演習と時間配分の最終調整に全振り" },
+      { d: "1/11(月)〜1/15(金)", t: "体調・持ち物・集合時間の最終確認。勉強は復習だけに絞る" },
+      { d: "1/16・17(予定)", t: "共通テスト本番" }
+    ];
+  } else {
+    plan = [
+      { d: "12/28(月)〜1/3(日)", t: timeLine + " " + (book ? "『" + book.title + "』をあやしい教科から進める" : "あやしい教科から進める") },
+      { d: "1/4(月)〜1/7(木)", t: "3学期準備週。提出物の最終チェックと、間違えた問題の解き直しを1つ片付ける" },
+      { d: "1/8(金・始業式想定)〜", t: "その日からも同じ教科を最優先で継続。できた日は1行メモを残す" }
+    ];
+  }
+
+  return {
+    score: score,
+    typeName: label.name,
+    typeLead: label.lead,
+    progressComment: progressComment(progress),
+    weakSubjectName: weak ? SUBJECT_NAME[weak.subject] : null,
+    subjectLabel: subj ? subj.label : null,
+    bookTitle: book ? book.title : null,
+    bookPub: book ? book.pub : null,
+    bookDiff: book ? book.diff : null,
+    tonight: tonight,
+    plan: plan,
+    fallbackNote: fallbackNote
+  };
+}
+
+if (typeof module !== "undefined") {
+  module.exports = {
+    BOOK_DB: BOOK_DB, levelFromHensachi: levelFromHensachi, subjectKey: subjectKey,
+    bukatsuTime: bukatsuTime, scoreLabel: scoreLabel, progressComment: progressComment,
+    pickWeakest: pickWeakest, overallScore: overallScore, buildResult: buildResult
+  };
+}
+</script>
+
+<script>
+(function () {
+  var SCREENS = ["screen-intro", "screen-1", "screen-2", "screen-3", "screen-4", "screen-4b", "screen-4c", "screen-5", "screen-6", "screen-result"];
+  var state = {
+    grade: null, hensachi: null, progress: null,
+    subjectState: { eng: null, math: null, jpn: null, science: null, social: null },
+    scienceSub: null, socialSub: null, bukatsu: null, examflag: null
+  };
+  var subjectOrder = ["eng", "math", "jpn", "science", "social"];
+  var subjectDisplayName = { eng: "英語", math: "数学", jpn: "国語", science: "理科", social: "社会" };
+
+  function $(id) { return document.getElementById(id); }
+
+  function renderProgress(idx) {
+    var bar = $("progress");
+    bar.innerHTML = "";
+    var total = 9;
+    for (var i = 0; i < total; i++) {
+      var el = document.createElement("i");
+      if (i <= idx) el.className = "on";
+      bar.appendChild(el);
+    }
+  }
+
+  var navStack = [];
+
+  function currentIdx() {
+    for (var i = 0; i < SCREENS.length; i++) {
+      if ($(SCREENS[i]).classList.contains("active")) return i;
+    }
+    return 0;
+  }
+
+  function goTo(idx, isBack) {
+    var cur = currentIdx();
+    if (!isBack && cur !== idx) navStack.push(cur);
+    for (var i = 0; i < SCREENS.length; i++) {
+      $(SCREENS[i]).classList.remove("active");
+    }
+    $(SCREENS[idx]).classList.add("active");
+    renderProgress(idx);
+    window.scrollTo(0, 0);
+  }
+  window.goTo = goTo;
+
+  function goBack() {
+    var idx = navStack.length ? navStack.pop() : 0;
+    goTo(idx, true);
+  }
+  window.goBack = goBack;
+
+  function wireSingleSelect(groupName, onPick) {
+    var nodes = document.querySelectorAll('[data-group="' + groupName + '"] .opt');
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].addEventListener("click", function (e) {
+        var parent = e.currentTarget.parentElement;
+        var opts = parent.querySelectorAll(".opt");
+        for (var j = 0; j < opts.length; j++) opts[j].classList.remove("selected");
+        e.currentTarget.classList.add("selected");
+        onPick(e.currentTarget.getAttribute("data-value"));
+      });
+    }
+  }
+
+  wireSingleSelect("grade", function (v) { state.grade = v; $("next-1").disabled = false; });
+  wireSingleSelect("hensachi", function (v) { state.hensachi = v; $("next-2").disabled = false; });
+  wireSingleSelect("progress", function (v) { state.progress = v; $("next-3").disabled = false; });
+  wireSingleSelect("scienceSub", function (v) { state.scienceSub = v; $("next-4b").disabled = false; });
+  wireSingleSelect("socialSub", function (v) { state.socialSub = v; $("next-4c").disabled = false; });
+  wireSingleSelect("bukatsu", function (v) { state.bukatsu = v; $("next-5").disabled = false; });
+  wireSingleSelect("examflag", function (v) { state.examflag = v; $("next-6").disabled = false; });
+
+  function buildSubjectGrid() {
+    var holder = $("subject-grid");
+    holder.innerHTML = "";
+    var states = [
+      { v: "good", t: "できている" },
+      { v: "ok", t: "ふつう" },
+      { v: "bad", t: "あやしい" },
+      { v: "skip", t: "わからない・対象外" }
+    ];
+    subjectOrder.forEach(function (key) {
+      var box = document.createElement("div");
+      box.className = "grid-subject";
+      var title = document.createElement("div");
+      title.className = "sname";
+      title.textContent = subjectDisplayName[key];
+      box.appendChild(title);
+      var seg = document.createElement("div");
+      seg.className = "seg";
+      states.forEach(function (st) {
+        var b = document.createElement("button");
+        b.textContent = st.t;
+        b.setAttribute("data-subject", key);
+        b.setAttribute("data-state", st.v);
+        b.addEventListener("click", function (e) {
+          var sib = box.querySelectorAll("button");
+          for (var i = 0; i < sib.length; i++) sib[i].classList.remove("selected");
+          e.currentTarget.classList.add("selected");
+          state.subjectState[key] = e.currentTarget.getAttribute("data-state");
+          checkSubjectGridComplete();
+        });
+        seg.appendChild(b);
+      });
+      box.appendChild(seg);
+      holder.appendChild(box);
+    });
+  }
+  buildSubjectGrid();
+
+  function checkSubjectGridComplete() {
+    var ok = subjectOrder.every(function (k) { return state.subjectState[k] !== null; });
+    $("next-4").disabled = !ok;
+  }
+
+  function afterSubjectGrid() {
+    if (state.subjectState.science !== "skip") {
+      goTo(5);
+    } else if (state.subjectState.social !== "skip") {
+      goTo(6);
+    } else {
+      goTo(7);
+    }
+  }
+  window.afterSubjectGrid = afterSubjectGrid;
+
+  function afterScienceSub() {
+    if (state.subjectState.social !== "skip") {
+      goTo(6);
+    } else {
+      goTo(7);
+    }
+  }
+  window.afterScienceSub = afterScienceSub;
+
+  function afterSocialSub() {
+    goTo(7);
+  }
+  window.afterSocialSub = afterSocialSub;
+
+  function afterBukatsu() {
+    if (state.grade === "g3") {
+      goTo(8);
+    } else {
+      state.examflag = "no";
+      showResult();
+    }
+  }
+  window.afterBukatsu = afterBukatsu;
+
+  function fmtTs(ts) {
+    var d = new Date(ts);
+    return (d.getMonth() + 1) + "/" + d.getDate() + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  }
+
+  function saveResult(r) {
+    try {
+      localStorage.setItem("sl_shiagari_v1", JSON.stringify({
+        ts: Date.now(), score: r.score, typeName: r.typeName,
+        weakSubjectName: r.weakSubjectName, bookTitle: r.bookTitle
+      }));
+    } catch (e) {}
+  }
+
+  function loadSavedBanner() {
+    var raw = null;
+    try { raw = localStorage.getItem("sl_shiagari_v1"); } catch (e) {}
+    if (!raw) return "";
+    var d;
+    try { d = JSON.parse(raw); } catch (e) { return ""; }
+    if (!d) return "";
+    return '<div class="saved-banner"><span>前回(' + fmtTs(d.ts) + ')は「' + d.typeName + '」・' + (d.score === null ? "-" : d.score) + '点でした</span></div>';
+  }
+
+  function renderPlan(plan) {
+    return plan.map(function (p) {
+      return '<div class="plan-item"><b>' + p.d + '</b>' + p.t + '</div>';
+    }).join("");
+  }
+
+  function showResult() {
+    var r = buildResult(state);
+    saveResult(r);
+    var html = "";
+    html += loadSavedBanner();
+    html += '<div class="result-card">';
+    html += '<div class="score">' + (r.score === null ? "-" : r.score) + '<small> 点</small></div>';
+    html += '<div class="type-name">' + r.typeName + '</div>';
+    html += '<p class="lead">' + r.typeLead + (r.progressComment ? "<br>" + r.progressComment : "") + '</p>';
+    html += '</div>';
+
+    html += '<div class="card">';
+    html += '<p class="block-title">①今夜やる1つ</p>';
+    html += '<p style="font-size:15px;margin:0 0 10px;">' + r.tonight + '</p>';
+    if (r.bookTitle) {
+      html += '<div class="book-box"><span class="bt">' + r.subjectLabel + '：' + r.bookTitle + '</span><br>' + r.bookPub + '・' + r.bookDiff + '</div>';
+    }
+    if (r.fallbackNote) html += '<p class="fallback-note">' + r.fallbackNote + '</p>';
+    html += '</div>';
+
+    html += '<div class="card">';
+    html += '<p class="block-title">②1/8(新学期想定)までの日付つき計画</p>';
+    html += renderPlan(r.plan);
+    html += '</div>';
+
+    html += '<footer class="cta">';
+    html += '<div class="ttl">一歩先の提案</div>';
+    html += '点数や計画の立て方に迷ったら、今の学年と志望校(決まっていなくてもOK)を公式LINEに送ってね。プロが一緒に見直すよ。';
+    html += '</footer>';
+
+    html += '<div class="copy-row"><button class="btn btn-ghost" style="width:100%" onclick="copyResult()">この結果をコピーする</button></div>';
+    html += '<div class="nav-row" style="margin-top:10px;"><button class="btn btn-ghost" style="flex:1" onclick="restart()">もう一度やる</button></div>';
+
+    $("screen-result").innerHTML = html;
+    window._lastResult = r;
+    goTo(9);
+  }
+  window.showResult = showResult;
+
+  window.copyResult = function () {
+    var r = window._lastResult;
+    if (!r) return;
+    var text = "【冬休みラスト1週間 仕上がり採点】" + (r.score === null ? "-" : r.score) + "点・" + r.typeName + "\n今夜やる1つ: " + r.tonight;
+    var toast = $("toast");
+    function flash(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(function () { toast.classList.remove("show"); }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { flash("結果をコピーしたよ"); }, function () { flash("コピーできなかった。手動で保存してね"); });
+    } else {
+      flash("この端末ではコピーできないよ。画面を保存してね");
+    }
+  };
+
+  window.restart = function () {
+    navStack = [];
+    state = {
+      grade: null, hensachi: null, progress: null,
+      subjectState: { eng: null, math: null, jpn: null, science: null, social: null },
+      scienceSub: null, socialSub: null, bukatsu: null, examflag: null
+    };
+    document.querySelectorAll(".opt.selected").forEach(function (n) { n.classList.remove("selected"); });
+    document.querySelectorAll(".seg button.selected").forEach(function (n) { n.classList.remove("selected"); });
+    ["next-1", "next-2", "next-3", "next-4", "next-4b", "next-4c", "next-5", "next-6"].forEach(function (id) {
+      var el = $(id);
+      if (el) el.disabled = true;
+    });
+    goTo(0, true);
+  };
+
+  renderProgress(0);
+})();
+</script>
+</body>
+</html>
