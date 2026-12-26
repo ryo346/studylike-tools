@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>3学期 次の1冊 & 今週プラン｜Studylike塾</title>
+<style>
+  :root{
+    --navy:#1b2a4a;
+    --navy-light:#2c3e63;
+    --gray:#6b7280;
+    --gray-line:#dfe3ea;
+    --bg:#f4f5f7;
+    --white:#ffffff;
+    --accent:#c9722f;
+    --accent-bg:#fdf1e7;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--navy);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+    font-size:16px;
+    line-height:1.8;
+    -webkit-text-size-adjust:100%;
+    overflow-x:hidden;
+  }
+  .wrap{
+    max-width:480px;
+    margin:0 auto;
+    padding:20px 16px 48px;
+    min-height:100vh;
+  }
+  header.top{
+    text-align:center;
+    padding:6px 0 18px;
+  }
+  header.top .tag{
+    display:inline-block;
+    background:var(--navy);
+    color:#fff;
+    font-size:12px;
+    padding:3px 10px;
+    border-radius:999px;
+    letter-spacing:.05em;
+  }
+  header.top h1{
+    font-size:19px;
+    margin:10px 0 2px;
+    line-height:1.5;
+  }
+  header.top p.sub{
+    font-size:13px;
+    color:var(--gray);
+    margin:0;
+  }
+  .card{
+    background:var(--white);
+    border:1px solid var(--gray-line);
+    border-radius:16px;
+    padding:20px 18px;
+    margin-bottom:16px;
+  }
+  .progress{
+    display:flex;
+    gap:6px;
+    margin-bottom:18px;
+  }
+  .progress span{
+    flex:1;
+    height:4px;
+    background:var(--gray-line);
+    border-radius:2px;
+  }
+  .progress span.on{ background:var(--navy); }
+
+  .q-title{
+    font-size:17px;
+    font-weight:700;
+    margin:0 0 4px;
+    line-height:1.6;
+  }
+  .q-note{
+    font-size:13px;
+    color:var(--gray);
+    margin:0 0 16px;
+  }
+  .choices{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .choice-btn{
+    display:block;
+    width:100%;
+    text-align:left;
+    background:var(--white);
+    border:1.5px solid var(--gray-line);
+    border-radius:12px;
+    padding:14px 16px;
+    min-height:44px;
+    font-size:15px;
+    font-family:inherit;
+    color:var(--navy);
+    line-height:1.5;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
+  }
+  .choice-btn:active{ background:var(--accent-bg); border-color:var(--accent); }
+  .choice-btn .main{ font-weight:700; display:block; }
+  .choice-btn .desc{ display:block; font-size:12.5px; color:var(--gray); margin-top:3px; font-weight:400; }
+
+  .grid2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .grid2 .choice-btn{ text-align:center; }
+
+  .nav-row{
+    display:flex;
+    justify-content:space-between;
+    margin-top:4px;
+  }
+  .btn-text{
+    background:none;
+    border:none;
+    color:var(--gray);
+    font-size:13px;
+    padding:10px 4px;
+    min-height:44px;
+    cursor:pointer;
+    font-family:inherit;
+  }
+
+  .result-head{
+    background:var(--navy);
+    color:#fff;
+    border-radius:16px;
+    padding:20px 18px;
+    margin-bottom:16px;
+  }
+  .result-head .grade{
+    font-size:12px;
+    opacity:.85;
+    margin:0 0 6px;
+  }
+  .result-head .msg{
+    font-size:15px;
+    font-weight:700;
+    margin:0;
+    line-height:1.6;
+  }
+
+  .book-box{
+    border:1.5px solid var(--navy);
+    border-radius:12px;
+    padding:14px 16px;
+    margin:10px 0 4px;
+  }
+  .book-box .label{
+    font-size:12px;
+    color:var(--accent);
+    font-weight:700;
+    margin:0 0 4px;
+  }
+  .book-box .title{
+    font-size:17px;
+    font-weight:700;
+    margin:0 0 6px;
+    line-height:1.5;
+  }
+  .book-box .meta{
+    font-size:12.5px;
+    color:var(--gray);
+    margin:0;
+  }
+
+  .tonight-box{
+    background:var(--accent-bg);
+    border-radius:12px;
+    padding:14px 16px;
+    margin:14px 0;
+  }
+  .tonight-box .label{
+    font-size:12px;
+    font-weight:700;
+    color:var(--accent);
+    margin:0 0 4px;
+  }
+  .tonight-box p{
+    margin:0;
+    font-size:15px;
+    font-weight:700;
+    line-height:1.6;
+  }
+
+  table.plan{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13.5px;
+    margin-top:6px;
+  }
+  table.plan th, table.plan td{
+    text-align:left;
+    padding:8px 6px;
+    border-bottom:1px solid var(--gray-line);
+    vertical-align:top;
+  }
+  table.plan th{ color:var(--gray); font-weight:600; font-size:12px; }
+  table.plan td.date{ white-space:nowrap; font-weight:700; width:3.6em; }
+  table.plan tr.weekend td{ background:var(--accent-bg); }
+  table.plan td.min{ color:var(--gray); white-space:nowrap; width:3.2em; }
+
+  .bonus-box{
+    font-size:13px;
+    color:var(--navy-light);
+    background:var(--gray-line);
+    border-radius:10px;
+    padding:10px 12px;
+    margin-top:14px;
+  }
+
+  .cta-box{
+    border-top:1px dashed var(--gray-line);
+    margin-top:18px;
+    padding-top:16px;
+  }
+  .cta-box p{ font-size:14px; margin:0 0 10px; }
+  .btn-primary{
+    display:block;
+    width:100%;
+    text-align:center;
+    background:var(--navy);
+    color:#fff;
+    border:none;
+    border-radius:12px;
+    padding:14px;
+    min-height:44px;
+    font-size:15px;
+    font-weight:700;
+    font-family:inherit;
+    cursor:pointer;
+  }
+  .btn-secondary{
+    display:block;
+    width:100%;
+    text-align:center;
+    background:var(--white);
+    color:var(--navy);
+    border:1.5px solid var(--gray-line);
+    border-radius:12px;
+    padding:13px;
+    min-height:44px;
+    font-size:14px;
+    font-family:inherit;
+    cursor:pointer;
+    margin-top:10px;
+  }
+
+  .intro-illust{
+    text-align:center;
+    font-size:42px;
+    margin-bottom:4px;
+  }
+  .saved-banner{
+    background:var(--white);
+    border:1.5px dashed var(--navy);
+    border-radius:12px;
+    padding:12px 14px;
+    font-size:13px;
+    margin-bottom:16px;
+    text-align:center;
+  }
+  footer.foot{
+    text-align:center;
+    font-size:11.5px;
+    color:var(--gray);
+    margin-top:22px;
+  }
+  [hidden]{ display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="tag">Studylike塾 公式LINE特典</span>
+    <h1>3学期 次の1冊 &amp; 今週プラン</h1>
+    <p class="sub">4つ答えるだけ(約60秒)。英語・国語・数学・理科・社会ぜんぶ対応。</p>
+  </header>
+
+  <div id="saved-banner" class="saved-banner" hidden>
+    <span id="saved-text"></span><br>
+    <button class="btn-text" id="btn-show-saved" style="color:var(--navy);font-weight:700;">前回の結果をもう一度見る →</button>
+  </div>
+
+  <!-- STEP 0: イントロ -->
+  <section id="screen-intro" class="card">
+    <div class="intro-illust">📘</div>
+    <p style="font-size:14px;margin:0 0 14px;">
+      今いちばん変えたい教科を1つ選ぶと、今の状態に合わせた「次の1冊」と、今日から7日間の予定を日付つきで出すよ。結果はこの端末に保存されて、あとから見返せます。
+    </p>
+    <button class="btn-primary" id="btn-start">はじめる</button>
+  </section>
+
+  <!-- STEP 1: 学年 -->
+  <section id="screen-grade" class="card" hidden>
+    <div class="progress"><span class="on"></span><span></span><span></span><span></span></div>
+    <p class="q-title">Q1. 今の学年を教えてね</p>
+    <p class="q-note">※この特典は現役の高校生向けです</p>
+    <div class="choices" id="choices-grade"></div>
+  </section>
+
+  <!-- STEP 2a: 教科グループ -->
+  <section id="screen-group" class="card" hidden>
+    <div class="progress"><span class="on"></span><span class="on"></span><span></span><span></span></div>
+    <p class="q-title">Q2. 今いちばん変えたい教科は?</p>
+    <p class="q-note">1つだけ選んでね。あとで別の教科もやり直せます。</p>
+    <div class="choices" id="choices-group"></div>
+    <div class="nav-row"><button class="btn-text" id="back-group">← 学年を選びなおす</button><span></span></div>
+  </section>
+
+  <!-- STEP 2b: 理科/社会の内訳 -->
+  <section id="screen-leaf" class="card" hidden>
+    <div class="progress"><span class="on"></span><span class="on"></span><span></span><span></span></div>
+    <p class="q-title" id="leaf-title">Q2. どの科目?</p>
+    <p class="q-note">共通テストで使う(使う予定の)科目を選んでね</p>
+    <div class="choices" id="choices-leaf"></div>
+    <div class="nav-row"><button class="btn-text" id="back-leaf">← 教科を選びなおす</button><span></span></div>
+  </section>
+
+  <!-- STEP 3: 状態 -->
+  <section id="screen-state" class="card" hidden>
+    <div class="progress"><span class="on"></span><span class="on"></span><span class="on"></span><span></span></div>
+    <p class="q-title">Q3. その教科、今の状態に近いのは?</p>
+    <p class="q-note">いちばん近いものを1つ選んでね</p>
+    <div class="choices" id="choices-state"></div>
+    <div class="nav-row"><button class="btn-text" id="back-state">← 教科を選びなおす</button><span></span></div>
+  </section>
+
+  <!-- STEP 4: 時間 -->
+  <section id="screen-time" class="card" hidden>
+    <div class="progress"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span></div>
+    <p class="q-title">Q4. 3学期、この教科にかけられる時間は?</p>
+    <p class="q-note">部活や行事も考えて、できそうな方を選んでね</p>
+    <div class="choices" id="choices-time"></div>
+    <div class="nav-row"><button class="btn-text" id="back-time">← 状態を選びなおす</button><span></span></div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="screen-result" hidden>
+    <div class="result-head">
+      <p class="grade" id="res-grade"></p>
+      <p class="msg" id="res-grademsg"></p>
+    </div>
+
+    <div class="card">
+      <p style="font-size:12.5px;color:var(--gray);margin:0 0 2px;" id="res-context"></p>
+      <div class="book-box">
+        <p class="label">あなたの次の1冊</p>
+        <p class="title" id="res-booktitle"></p>
+        <p class="meta" id="res-bookmeta"></p>
+      </div>
+      <div class="bonus-box" id="res-bonus" hidden></div>
+
+      <div class="tonight-box">
+        <p class="label">🌙 今夜やる1つ</p>
+        <p id="res-tonight"></p>
+      </div>
+
+      <p style="font-size:13px;font-weight:700;margin:18px 0 6px;">📅 今日からの7日間プラン</p>
+      <table class="plan">
+        <thead><tr><th>日付</th><th>やること</th><th>目安</th></tr></thead>
+        <tbody id="res-weekplan"></tbody>
+      </table>
+
+      <div class="cta-box">
+        <p>もっと自分に合わせたいときは、公式LINEのトークに「学年・今の教科の状態」を送ってね。1週間の配分を一緒に見直すよ！</p>
+        <button class="btn-secondary" id="btn-retry">別の教科・条件でもう一度やる</button>
+      </div>
+    </div>
+    <footer class="foot">結果はこの端末に自動保存されます。次に開いたときも見返せます。</footer>
+  </section>
+
+</div>
+
+<script>
+/* ===================== logic.js の内容(そのまま埋め込み) ===================== */
+// ===== データ(出典: 参考書マスターBook 英語版/国語版/数学版/理科版/社会版 2026年7月/10月版) =====
+var SUBJECTS = {
+  eigo:     { group: "english", label: "英語",
+    books: {
+      1: { title: "大岩のいちばんはじめの英文法", pub: "東進ブックス(ナガセ)", level: "1",   hours: "10h" },
+      2: { title: "Next Stage(ネクステージ)",       pub: "桐原書店",             level: "3",   hours: "50h" },
+      3: { title: "基礎英文解釈の技術100",           pub: "桐原書店",             level: "3",   hours: "40h" }
+    },
+    bonus: ""
+  },
+  kokugo:   { group: "kokugo", label: "国語(現代文)",
+    books: {
+      1: { title: "船口のゼロから読み解く最強の現代文", pub: "Gakken(学研)", level: "2", hours: "15h" },
+      2: { title: "入試現代文へのアクセス 基本編",       pub: "河合出版",     level: "2", hours: "20h" },
+      3: { title: "入試現代文へのアクセス 発展編",       pub: "河合出版",     level: "4", hours: "25h" }
+    },
+    bonus: "古文単語はどれを使っても差が付きにくいジャンル。学校配布のものがあればそれでOK、なければ「マドンナ古文単語230」が1冊目に向く。"
+  },
+  suugaku:  { group: "suugaku", label: "数学",
+    books: {
+      1: { title: "黄チャート(IA/IIB/III)",            pub: "数研出版", level: "2",   hours: "各120h" },
+      2: { title: "青チャート(IA/IIB/III)",            pub: "数研出版", level: "3〜4", hours: "各150h" },
+      3: { title: "数学 重要問題集(文系/理系)",          pub: "数研出版", level: "3〜4", hours: "各100h" }
+    },
+    bonus: ""
+  },
+  butsuri:  { group: "rika", label: "物理",
+    books: {
+      1: { title: "橋元の物理をはじめからていねいに", pub: "東進ブックス(ナガセ)", level: "2",   hours: "各25h" },
+      2: { title: "物理のエッセンス",                 pub: "河合出版",             level: "2〜3", hours: "各30h" },
+      3: { title: "良問の風 物理 頻出・標準入試問題集", pub: "河合出版",             level: "3",   hours: "40h" }
+    },
+    bonus: ""
+  },
+  kagaku:   { group: "rika", label: "化学",
+    books: {
+      1: { title: "岡野の化学をはじめからていねいに", pub: "東進ブックス(ナガセ)", level: "2",   hours: "各30h" },
+      2: { title: "化学 基礎問題精講",                 pub: "旺文社",               level: "3",   hours: "50h" },
+      3: { title: "実戦 化学重要問題集",               pub: "数研出版",             level: "3〜4", hours: "70h" }
+    },
+    bonus: ""
+  },
+  seibutsu: { group: "rika", label: "生物",
+    books: {
+      1: { title: "田部の生物基礎をはじめからていねいに", pub: "東進ブックス(ナガセ)", level: "1",   hours: "20h" },
+      2: { title: "生物 基礎問題精講",                   pub: "旺文社",               level: "3",   hours: "50h" },
+      3: { title: "実戦 生物重要問題集",                 pub: "数研出版",             level: "3〜4", hours: "60h" }
+    },
+    bonus: ""
+  },
+  nihonshi: { group: "shakai", label: "日本史",
+    books: {
+      1: { title: "金谷の日本史「なぜ」と「流れ」がわかる本", pub: "東進ブックス(ナガセ)", level: "1〜2", hours: "各15h" },
+      2: { title: "山川 一問一答 日本史",                     pub: "山川出版社",           level: "2〜3", hours: "40h" },
+      3: { title: "日本史標準問題精講",                       pub: "旺文社",               level: "4",   hours: "60h" }
+    },
+    bonus: ""
+  },
+  sekaishi: { group: "shakai", label: "世界史",
+    books: {
+      1: { title: "ナビゲーター世界史",           pub: "山川出版社", level: "2〜3", hours: "各15h" },
+      2: { title: "山川 一問一答 世界史",         pub: "山川出版社", level: "2〜3", hours: "50h" },
+      3: { title: "世界史標準問題精講",           pub: "旺文社",     level: "4",   hours: "60h" }
+    },
+    bonus: ""
+  },
+  chiri:    { group: "shakai", label: "地理",
+    books: {
+      1: { title: "村瀬のゼロからわかる地理B",   pub: "学研(Gakken)", level: "1〜2", hours: "各25h" },
+      2: { title: "山川 一問一答 地理",           pub: "山川出版社",   level: "2〜3", hours: "30h" },
+      3: { title: "実力をつける地理100題",         pub: "Z会",         level: "4",   hours: "50h" }
+    },
+    bonus: ""
+  },
+  koumin:   { group: "shakai", label: "公共・政治経済・倫理",
+    books: {
+      1: { title: "蔭山の共通テスト公共",                 pub: "学研(Gakken)", level: "1〜2", hours: "20h" },
+      2: { title: "共通テスト 公共、政治・経済 集中講義", pub: "旺文社",       level: "3",   hours: "30h" },
+      3: { title: "完全MASTER 政経+公共 問題集",         pub: "清水書院",     level: "3",   hours: "25h" }
+    },
+    bonus: ""
+  }
+};
+
+var GROUP_LABELS = { english: "英語", kokugo: "国語", suugaku: "数学", rika: "理科", shakai: "社会" };
+var RIKA_LEAVES = ["butsuri", "kagaku", "seibutsu"];
+var SHAKAI_LEAVES = ["nihonshi", "sekaishi", "chiri", "koumin"];
+
+var STATE_LABELS = {
+  1: "参考書を本格的にはまだ始めていない",
+  2: "今の1冊が終わった(終わりそう)。次に何をすればいいか迷っている",
+  3: "基礎はできている気がするのに、テストや模試の点数が伸びない",
+  4: "正直、今の状態がよく分からない"
+};
+
+var TIME_CATS = {
+  A: { label: "部活などで忙しい(平日30分・休日90分)",     weekdayMin: 30, weekendMin: 90 },
+  B: { label: "ふつう(平日60分・休日180分)",               weekdayMin: 60, weekendMin: 180 },
+  C: { label: "がっつりやる(平日90分・休日240分以上)",     weekdayMin: 90, weekendMin: 240 },
+  D: { label: "まだ決めていない・分からない",               weekdayMin: 60, weekendMin: 180, unknown: true }
+};
+
+var GRADE_LABELS = { g1: "高1", g2: "高2", g3: "高3", gx: "今は答えたくない" };
+
+var GRADE_MESSAGE = {
+  g1: "高1のうちは、土台を1冊ずつ丁寧に仕上げるほど後がラクになる！",
+  g2: "高2の3学期は、受験学年(高3)の0学期。ここで動けた分だけ4月からの差になる！",
+  g3: "高3の3学期は本番が近い時期。今の1冊を最後まで仕上げきることを最優先に！",
+  gx: "学年に関係なく、今日決めた1冊を1週間続けることが次につながる！"
+};
+
+var WEEK_LABELS = ["日", "月", "火", "水", "木", "金", "土"];
+
+// 状態ごとの「今夜」「平日」「休日」タスクのひな型
+var STATE_TASK_TEMPLATES = {
+  1: {
+    tonight: function (book) { return "『" + book.title + "』を1項目だけ開いて、声に出して1回読んでみる"; },
+    weekday: function (book) { return "『" + book.title + "』を1項目読んで、その日のうちに例題を解き直す"; },
+    weekend: function (book) { return "今週読んだ範囲を最初から通して見返し、説明できない所に付せんをつける"; }
+  },
+  2: {
+    tonight: function (book) { return "『" + book.title + "』を1項目だけ開いて、最初の問題を1問だけ解いてみる"; },
+    weekday: function (book) { return "『" + book.title + "』を1項目ずつ進める(分かる問題は飛ばしてOK)"; },
+    weekend: function (book) { return "平日に解いた問題だけをもう1回、何も見ずに解き直す"; }
+  },
+  3: {
+    tonight: function (book) { return "『" + book.title + "』を1項目、時間を計って解いてみる"; },
+    weekday: function (book) { return "『" + book.title + "』を1項目、時間を計って解く"; },
+    weekend: function (book) { return "できなかった問題だけ集めて解き直し、間違えた理由を1行メモに残す"; }
+  },
+  4: {
+    tonight: function () { return "今使っている教材(なければノート)を開いて、最後に勉強した所を1行メモする"; },
+    weekday: function (book) { return "迷ったらコレの『" + book.title + "』を1項目だけ覗いてみる(進まなくてもOK)"; },
+    weekend: function () { return "今週やったことを振り返り、次の1冊をLINEで相談してみる"; }
+  }
+};
+
+function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+function buildWeekPlan(today, book, state, timeCat) {
+  var days = [];
+  for (var i = 0; i < 7; i++) {
+    var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+    var dow = d.getDay();
+    var isWeekend = (dow === 0 || dow === 6);
+    var tpl = STATE_TASK_TEMPLATES[state];
+    var taskFn = isWeekend ? tpl.weekend : tpl.weekday;
+    days.push({
+      dateLabel: (d.getMonth() + 1) + "/" + d.getDate() + "(" + WEEK_LABELS[dow] + ")",
+      isWeekend: isWeekend,
+      minutes: isWeekend ? timeCat.weekendMin : timeCat.weekdayMin,
+      task: taskFn(book)
+    });
+  }
+  return days;
+}
+
+// メインの計算関数。入力に応じて必ず非空・非NaNの結果を返す。
+function computeResult(input) {
+  var today = input.today || new Date();
+  var subjectId = input.subjectId;
+  var state = Number(input.state);
+  var timeKey = input.timeKey;
+  var gradeKey = input.gradeKey;
+
+  if (!SUBJECTS[subjectId]) throw new Error("unknown subjectId: " + subjectId);
+  if ([1, 2, 3, 4].indexOf(state) === -1) throw new Error("unknown state: " + state);
+  if (!TIME_CATS[timeKey]) throw new Error("unknown timeKey: " + timeKey);
+  if (!GRADE_LABELS[gradeKey]) throw new Error("unknown gradeKey: " + gradeKey);
+
+  var subject = SUBJECTS[subjectId];
+  // state=4(わからない)は「迷ったらコレ」としてlevel1の本を使う
+  var bookState = (state === 4) ? 1 : state;
+  var book = subject.books[bookState];
+  var timeCat = TIME_CATS[timeKey];
+  var tonight = STATE_TASK_TEMPLATES[state].tonight(book);
+  var weekPlan = buildWeekPlan(today, book, state, timeCat);
+
+  return {
+    subjectLabel: subject.label,
+    groupLabel: GROUP_LABELS[subject.group],
+    gradeLabel: GRADE_LABELS[gradeKey],
+    gradeMessage: GRADE_MESSAGE[gradeKey],
+    stateLabel: STATE_LABELS[state],
+    timeLabel: timeCat.label,
+    timeUnknown: !!timeCat.unknown,
+    book: book,
+    bonus: subject.bonus,
+    tonight: tonight,
+    weekPlan: weekPlan
+  };
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    SUBJECTS: SUBJECTS,
+    GROUP_LABELS: GROUP_LABELS,
+    RIKA_LEAVES: RIKA_LEAVES,
+    SHAKAI_LEAVES: SHAKAI_LEAVES,
+    STATE_LABELS: STATE_LABELS,
+    TIME_CATS: TIME_CATS,
+    GRADE_LABELS: GRADE_LABELS,
+    computeResult: computeResult
+  };
+}
+
+/* ===================== ここから画面制御(UI) ===================== */
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "sl_tsugi1satsu_v1";
+
+  var state = {
+    gradeKey: null,
+    groupKey: null,
+    subjectId: null,
+    stateNum: null,
+    timeKey: null,
+    history: []
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  function showScreen(id) {
+    var ids = ["screen-intro", "screen-grade", "screen-group", "screen-leaf", "screen-state", "screen-time", "screen-result"];
+    ids.forEach(function (sid) {
+      $(sid).hidden = (sid !== id);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function pushHistory(screenId) {
+    state.history.push(screenId);
+  }
+
+  function goBack(fallbackId) {
+    state.history.pop(); // 現在地を捨てる
+    var prev = state.history.pop();
+    showScreen(prev || fallbackId);
+    if (prev) state.history.push(prev);
+  }
+
+  function makeChoiceBtn(mainText, descText, onClick) {
+    var btn = document.createElement("button");
+    btn.className = "choice-btn";
+    var m = document.createElement("span");
+    m.className = "main";
+    m.textContent = mainText;
+    btn.appendChild(m);
+    if (descText) {
+      var d = document.createElement("span");
+      d.className = "desc";
+      d.textContent = descText;
+      btn.appendChild(d);
+    }
+    btn.addEventListener("click", onClick);
+    return btn;
+  }
+
+  // ---- Q1: 学年 ----
+  function renderGradeChoices() {
+    var box = $("choices-grade");
+    box.innerHTML = "";
+    var order = ["g1", "g2", "g3", "gx"];
+    order.forEach(function (key) {
+      box.appendChild(makeChoiceBtn(GRADE_LABELS[key], null, function () {
+        state.gradeKey = key;
+        pushHistory("screen-group");
+        showScreen("screen-group");
+        renderGroupChoices();
+      }));
+    });
+  }
+
+  // ---- Q2a: 教科グループ ----
+  function renderGroupChoices() {
+    var box = $("choices-group");
+    box.innerHTML = "";
+    var groups = [
+      { key: "english", label: "英語" },
+      { key: "kokugo", label: "国語(現代文)" },
+      { key: "suugaku", label: "数学" },
+      { key: "rika", label: "理科" },
+      { key: "shakai", label: "社会" }
+    ];
+    groups.forEach(function (g) {
+      box.appendChild(makeChoiceBtn(g.label, null, function () {
+        state.groupKey = g.key;
+        if (g.key === "rika" || g.key === "shakai") {
+          pushHistory("screen-leaf");
+          showScreen("screen-leaf");
+          renderLeafChoices(g.key);
+        } else {
+          var directMap = { english: "eigo", kokugo: "kokugo", suugaku: "suugaku" };
+          state.subjectId = directMap[g.key];
+          pushHistory("screen-state");
+          showScreen("screen-state");
+          renderStateChoices();
+        }
+      }));
+    });
+  }
+
+  // ---- Q2b: 理科/社会の内訳 ----
+  function renderLeafChoices(groupKey) {
+    var box = $("choices-leaf");
+    box.innerHTML = "";
+    var leaves = groupKey === "rika" ? RIKA_LEAVES : SHAKAI_LEAVES;
+    $("leaf-title").textContent = groupKey === "rika" ? "Q2. 理科は、どの科目?" : "Q2. 社会は、どの科目?";
+    leaves.forEach(function (leafId) {
+      box.appendChild(makeChoiceBtn(SUBJECTS[leafId].label, null, function () {
+        state.subjectId = leafId;
+        pushHistory("screen-state");
+        showScreen("screen-state");
+        renderStateChoices();
+      }));
+    });
+  }
+
+  // ---- Q3: 状態 ----
+  function renderStateChoices() {
+    var box = $("choices-state");
+    box.innerHTML = "";
+    [1, 2, 3, 4].forEach(function (n) {
+      box.appendChild(makeChoiceBtn(STATE_LABELS[n], null, function () {
+        state.stateNum = n;
+        pushHistory("screen-time");
+        showScreen("screen-time");
+        renderTimeChoices();
+      }));
+    });
+  }
+
+  // ---- Q4: 時間 ----
+  function renderTimeChoices() {
+    var box = $("choices-time");
+    box.innerHTML = "";
+    ["A", "B", "C", "D"].forEach(function (k) {
+      box.appendChild(makeChoiceBtn(TIME_CATS[k].label, null, function () {
+        state.timeKey = k;
+        finish();
+      }));
+    });
+  }
+
+  function finish() {
+    var input = {
+      subjectId: state.subjectId,
+      state: state.stateNum,
+      timeKey: state.timeKey,
+      gradeKey: state.gradeKey,
+      today: new Date()
+    };
+    var result = computeResult(input);
+    saveToStorage(input);
+    renderResult(result);
+    pushHistory("screen-result");
+    showScreen("screen-result");
+  }
+
+  function saveToStorage(input) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        subjectId: input.subjectId,
+        state: input.state,
+        timeKey: input.timeKey,
+        gradeKey: input.gradeKey,
+        savedAt: new Date().toISOString()
+      }));
+    } catch (e) { /* storage不可の端末は保存をあきらめるだけで機能は止めない */ }
+  }
+
+  function loadFromStorage() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      if (!obj || !obj.subjectId) return null;
+      return obj;
+    } catch (e) { return null; }
+  }
+
+  function renderResult(result) {
+    $("res-grade").textContent = result.gradeLabel + " ・ " + result.groupLabel + "(" + result.subjectLabel + ")";
+    $("res-grademsg").textContent = result.gradeMessage;
+    $("res-context").textContent = "今の状態: " + result.stateLabel + " / 時間: " + result.timeLabel;
+
+    $("res-booktitle").textContent = result.book.title;
+    $("res-bookmeta").textContent = "出版社: " + result.book.pub + " ／ 難易度目安: " + result.book.level + " ／ 1周の目安: " + result.book.hours;
+
+    if (result.bonus) {
+      $("res-bonus").hidden = false;
+      $("res-bonus").textContent = "💡 " + result.bonus;
+    } else {
+      $("res-bonus").hidden = true;
+    }
+
+    $("res-tonight").textContent = result.tonight;
+
+    var tbody = $("res-weekplan");
+    tbody.innerHTML = "";
+    result.weekPlan.forEach(function (day) {
+      var tr = document.createElement("tr");
+      if (day.isWeekend) tr.className = "weekend";
+      var tdDate = document.createElement("td");
+      tdDate.className = "date";
+      tdDate.textContent = day.dateLabel;
+      var tdTask = document.createElement("td");
+      tdTask.textContent = day.task;
+      var tdMin = document.createElement("td");
+      tdMin.className = "min";
+      tdMin.textContent = day.minutes + "分";
+      tr.appendChild(tdDate);
+      tr.appendChild(tdTask);
+      tr.appendChild(tdMin);
+      tbody.appendChild(tr);
+    });
+
+    if (result.timeUnknown) {
+      var note = document.createElement("tr");
+      var td = document.createElement("td");
+      td.colSpan = 3;
+      td.style.color = "#6b7280";
+      td.style.fontSize = "12px";
+      td.style.paddingTop = "8px";
+      td.textContent = "※時間が決まっていなかったので「ふつう」の配分で計画を作ったよ。今週は実際にかかった時間を記録してみてね。";
+      note.appendChild(td);
+      tbody.appendChild(note);
+    }
+  }
+
+  function resetFlow() {
+    state.gradeKey = null;
+    state.groupKey = null;
+    state.subjectId = null;
+    state.stateNum = null;
+    state.timeKey = null;
+    state.history = [];
+    pushHistory("screen-grade");
+    showScreen("screen-grade");
+    renderGradeChoices();
+  }
+
+  // ---- 初期化 ----
+  document.addEventListener("DOMContentLoaded", function () {
+    var saved = loadFromStorage();
+    if (saved) {
+      $("saved-banner").hidden = false;
+      var d = new Date(saved.savedAt);
+      $("saved-text").textContent = "前回(" + (d.getMonth() + 1) + "/" + d.getDate() + ")は「" + SUBJECTS[saved.subjectId].label + "」で診断したよ";
+      $("btn-show-saved").addEventListener("click", function () {
+        var result = computeResult({
+          subjectId: saved.subjectId,
+          state: saved.state,
+          timeKey: saved.timeKey,
+          gradeKey: saved.gradeKey,
+          today: new Date()
+        });
+        renderResult(result);
+        state.history = ["screen-intro", "screen-result"];
+        showScreen("screen-result");
+      });
+    }
+
+    $("btn-start").addEventListener("click", resetFlow);
+    $("btn-retry").addEventListener("click", resetFlow);
+
+    $("back-group").addEventListener("click", function () { showScreen("screen-grade"); });
+    $("back-leaf").addEventListener("click", function () { showScreen("screen-group"); });
+    $("back-state").addEventListener("click", function () {
+      if (state.groupKey === "rika" || state.groupKey === "shakai") { showScreen("screen-leaf"); }
+      else { showScreen("screen-group"); }
+    });
+    $("back-time").addEventListener("click", function () { showScreen("screen-state"); });
+  });
+})();
+</script>
+</body>
+</html>
